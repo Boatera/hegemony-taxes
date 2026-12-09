@@ -5,32 +5,29 @@ import MiddleClass from '@/components/MiddleClass.vue';
 import CapitalistClass from '@/components/CapitalistClass.vue';
 import StateClass from '@/components/StateClass.vue';
 import SettingsBar from '@/components/SettingsBar.vue';
-import TaxMultiplier from './components/TaxMultiplier.vue';
-import { getSettingsStore } from '@/stores/settings';
-import { computed } from 'vue';
-
-const { language } = getSettingsStore();
-const classes = computed(() => ({ ['lang-' + (language.value ?? 'en')]: true }));
+import TaxMultiplier from '@/components/TaxMultiplier.vue';
 </script>
 
 <template>
-    <div :class="classes">
-        <div class="container floating-multiplier">
-            <div class="column policy-wrapper">
+    <div>
+        <main class="workspace-grid">
+            <aside class="policy-column-rail">
                 <TaxMultiplier />
                 <PolicySlider policy="fiscal" />
                 <PolicySlider policy="labor" />
                 <PolicySlider policy="tax" />
                 <PolicySlider policy="health" />
                 <PolicySlider policy="education" />
-            </div>
-            <div class="column class-wrapper">
+            </aside>
+
+            <section class="ledger-workspace" aria-label="Class and State Tax Ledgers">
                 <WorkerClass />
                 <MiddleClass />
                 <CapitalistClass />
                 <StateClass />
-            </div>
-        </div>
+            </section>
+        </main>
+
         <SettingsBar />
     </div>
 </template>

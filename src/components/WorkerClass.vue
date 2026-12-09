@@ -14,53 +14,66 @@ const wIncomeTax = computed(() => incomeTax.value * population.value);
 </script>
 
 <template>
-    <div class="working-class card">
-        <h3>{{ $t('header.workingclass') }}</h3>
-        <div class="split">
-            <Tooltip :text="$t('hint.worker.incomeTax')">
-                <div class="parameter-icon icon-workers" />
-            </Tooltip>
-            <div>
+    <article class="ledger-folio working-class">
+        <header class="folio-header">
+            <div class="folio-identity">
+                <div class="folio-emblem" aria-hidden="true">
+                    <div class="parameter-icon icon-workers" />
+                </div>
+                <h2 class="folio-title">Working Class</h2>
+            </div>
+        </header>
+
+        <div class="folio-body">
+            <div class="folio-field">
+                <div class="folio-field-label-row">
+                    <Tooltip text="Population Size (the lower number of the population track)">
+                        <span class="folio-field-label">Population</span>
+                    </Tooltip>
+                    <span class="worker-pop-value tabular-num">{{ population }}</span>
+                </div>
                 <NumberSlider :min="3" :max="10" v-model:value="population" />
             </div>
         </div>
 
         <TaxFormula class="no-select">
-            <div class="detailed-content">
-                <div class="label-group no-break">
-                    <div class="label-group-content">
-                        {{ population }} &times;
-                        <span :class="{ 'pr-1 indicator-warn': imfRelevant }">{{ incomeTax }}</span>
-                        <vardis />
-                        &equals; {{ wIncomeTax }}
-                        <vardis />
-                    </div>
-                    <div class="label-group-label">{{ $t('taxes.income') }}</div>
+            <template #details>
+                <div class="formula-row">
+                    <span class="formula-row-label">Income Tax</span>
+                    <span class="formula-row-math">
+                        <span>{{ population }}</span>
+                        <span>&times;</span>
+                        <span :class="{ 'indicator-warn': imfRelevant }">
+                            {{ incomeTax }}
+                            <vardis />
+                        </span>
+                        <span class="formula-row-equals">= {{ wIncomeTax }} <vardis /></span>
+                    </span>
                 </div>
+            </template>
 
-                <span class="formula-separator">&rArr;&nbsp;</span>
-            </div>
+            <template #label>Tax Due</template>
 
-            <span class="formula-result">
+            <template #result>
                 <span :class="{ 'indicator-warn': !showFormula && imfRelevant }">
                     {{ wIncomeTax }}
                     <vardis />
                 </span>
-            </span>
+            </template>
         </TaxFormula>
-    </div>
+    </article>
 </template>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .working-class {
-    container-type: inline-size;
-    background-color: var(--c-class-worker);
-    color: var(--c-white);
-    text-shadow: var(--c-app-bg) 0 0 1px;
+    --faction-color: var(--c-class-worker);
+    --faction-tint: var(--c-class-worker-tint);
+}
 
-    .working-class-logo {
-        padding: 0 0.5em 0 0;
-        text-align: center;
-    }
+.worker-pop-value {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    line-height: 1;
+    color: var(--c-class-worker);
 }
 </style>

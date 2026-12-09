@@ -15,89 +15,112 @@ function toggleFormula() {
 </script>
 
 <template>
-    <div class="tax-formula" :class="{ detailed: showFormula }">
-        <div class="tax-formula-icon" :class="iconClass" @click.prevent="toggleFormula"></div>
-        <div class="tax-formula-content">
-            <slot></slot>
+    <div class="tax-receipt" :class="{ detailed: showFormula }">
+        <div v-if="showFormula" class="tax-receipt-details">
+            <slot name="details" />
+        </div>
+
+        <div class="tax-receipt-summary">
+            <button
+                type="button"
+                class="tax-receipt-toggle"
+                :aria-expanded="showFormula"
+                title="Formulas"
+                aria-label="Formulas"
+                @click="toggleFormula"
+            >
+                <span class="tax-receipt-toggle-icon" :class="iconClass" aria-hidden="true" />
+            </button>
+
+            <span class="tax-receipt-label">
+                <slot name="label" />
+            </span>
+
+            <span class="tax-receipt-result tabular-num">
+                <slot name="result">
+                    <slot />
+                </slot>
+            </span>
         </div>
     </div>
 </template>
 
-<style lang="scss">
-@use '@/assets/styles/breakpoints' as bp;
+<style lang="scss" scoped>
+.tax-receipt {
+    margin-top: auto;
+    border-top: 1px solid var(--c-rule);
+    background-color: var(--faction-tint, var(--c-vellum-alt));
+    border-bottom-left-radius: var(--radius-folio);
+    border-bottom-right-radius: var(--radius-folio);
+}
 
-.tax-formula {
+.tax-receipt-details {
+    padding: 0.55rem 1rem 0.45rem;
+    background-color: rgba(255, 255, 255, 0.65);
+    border-bottom: 1px solid var(--c-rule);
+}
+
+.tax-receipt-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 1rem;
+}
+
+.tax-receipt-toggle {
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--c-rule-strong);
     background-color: var(--c-white);
-    border: 1px solid var(--c-grey-450);
-    border-radius: 0.5rem;
-    margin: 0.8em 1.5em 0 1.5em;
-    overflow: visible;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition:
+        background-color 0.14s var(--ease),
+        border-color 0.14s var(--ease);
 
-    &:not(.detailed) {
-        transition: 0.2s ease-in-out;
+    &:hover {
+        background-color: var(--c-vellum-hover);
+        border-color: var(--c-ink);
     }
+}
 
-    @include bp.below('lg') {
-        &.detailed {
-            margin-top: 0.9em;
-            margin-left: 0.4em;
-            margin-right: 0.4em;
+.tax-receipt-toggle-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    background-image: url('@/assets/icon-tax-calculator.svg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
 
-            font-size: 1.3rem;
-            line-height: 1.75em;
-        }
-    }
+.tax-receipt.detailed .tax-receipt-toggle-icon {
+    background-image: url('@/assets/icon-formula.svg');
+}
 
-    @include bp.below('sm') {
-        &.detailed {
-            margin-top: 1em;
-            margin-left: 0em;
-            margin-right: 0em;
+.tax-receipt:not(.detailed) .tax-receipt-toggle-icon.icon-imf {
+    background-image: url('@/assets/icon-imf-logo.svg');
+    width: 1.25rem;
+    height: 1.25rem;
+}
 
-            font-size: 1.15rem;
-            line-height: 1.8em;
-        }
-    }
+.tax-receipt-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--c-ink-muted);
+    margin-right: auto;
+}
 
-    text-align: center;
-    font-weight: bolder;
-
-    color: var(--c-black);
-    font-size: 1.5rem;
-    line-height: 1.4em;
-    text-shadow: none;
-
-    display: grid;
-    grid-template-columns: 2em 1fr;
-
-    .tax-formula-icon {
-        border-top-left-radius: 0.5rem;
-        border-bottom-left-radius: 0.5rem;
-        cursor: pointer;
-        background-color: var(--c-grey-150);
-        background-image: url('@/assets/icon-tax-calculator.svg');
-        background-size: 1.2em;
-        background-repeat: no-repeat;
-        background-position: center center;
-        border-right: 1px solid var(--c-grey-300);
-    }
-
-    &.detailed .tax-formula-icon {
-        background-image: url('@/assets/icon-formula.svg');
-    }
-
-    .tax-formula-content {
-        padding: 0.1em 0;
-    }
-
-    .detailed-content,
-    &.detailed .simple-content {
-        display: none;
-    }
-
-    &.detailed .detailed-content,
-    .simple-content {
-        display: inline-block;
-    }
+.tax-receipt-result {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    line-height: 1;
+    color: var(--c-ink);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
 }
 </style>

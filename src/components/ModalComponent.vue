@@ -1,13 +1,11 @@
 <script lang="ts" setup>
-import { useSlots, ref } from 'vue';
+import { useSlots, ref, onMounted, onUnmounted } from 'vue';
 import { onClickOutside } from '@vueuse/core';
 
 const slots = useSlots();
-const hasSlot = (name: string) => {
-    return !!slots[name];
-};
+const hasSlot = (name: string) => !!slots[name];
 
-defineProps({
+const props = defineProps({
     show: Boolean,
 });
 
@@ -15,14 +13,24 @@ const emit = defineEmits(['modal-close']);
 
 const target = ref(null);
 onClickOutside(target, () => emit('modal-close'));
+
+function onKeydown(event: KeyboardEvent) {
+    if (props.show && event.key === 'Escape') {
+        emit('modal-close');
+    }
+}
+
+onMounted(() => window.addEventListener('keydown', onKeydown));
+onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 </script>
 
 <template>
-    <div v-if="show" class="modal-mask">
+    <div v-if="show" class="modal-mask" role="dialog" aria-modal="true">
         <div class="modal-wrapper">
-            <div class="modal-container" ref="target">
+            <div class="modal-container" ref="target" @click.stop>
                 <div class="modal-header">
-                    <slot name="header" />
+                    <span class="modal-title"><slot name="header" /></span>
+                    <button type="button" class="modal-close" aria-label="Close" @click="$emit('modal-close')">&times;</button>
                 </div>
                 <div class="modal-body">
                     <slot name="content" />
@@ -35,46 +43,74 @@ onClickOutside(target, () => emit('modal-close'));
     </div>
 </template>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .modal-mask {
     position: fixed;
     z-index: 9998;
-    top: 0;
-    left: 0;
+    inset: 0;
+    background-color: rgba(10, 17, 22, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    color: var(--c-console-ink);
+}
+
+.modal-wrapper {
     width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.75);
-    color: var(--c-white);
+    max-width: 25rem;
 }
 
 .modal-container {
-    box-shadow: 2px 2px 3em rgba(0, 0, 0, 1);
-    border: 1px solid var(--c-grey-500);
-    border-radius: 0.45em;
+    background-color: var(--c-console);
+    border: 1px solid var(--c-console-rule);
+    border-top: 4px solid var(--c-brass);
+    border-radius: var(--radius-folio);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
     overflow: hidden;
+}
 
-    width: 19em;
-    margin: 6em auto 0 auto;
-    background-color: var(--c-app-bg);
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--c-console-rule);
+}
 
-    .modal-header {
-        background: var(--c-grey-900);
-        background: linear-gradient(0deg, var(--c-grey-900) 0%, var(--c-app-bg) 100%);
-        border-bottom: 1px solid var(--c-grey-600);
-        text-align: center;
+.modal-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    letter-spacing: 0.02em;
+}
 
-        font-weight: bold;
-        font-size: 1.5em;
-        padding: 0.2em 0;
+.modal-close {
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--c-console-rule);
+    background-color: var(--c-console-well);
+    color: var(--c-console-ink);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.14s var(--ease);
+
+    &:hover {
+        background-color: var(--c-console-raised);
     }
+}
 
-    .modal-footer {
-        background-color: var(--c-grey-900);
-        border-top: 1px solid var(--c-grey-600);
-        text-align: center;
+.modal-body {
+    padding: 1.25rem 1rem;
+}
 
-        font-size: 1.4em;
-        padding: 0 0.2em;
-    }
+.modal-footer {
+    border-top: 1px solid var(--c-console-rule);
+    padding: 0.65rem 1rem;
+    text-align: center;
 }
 </style>

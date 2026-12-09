@@ -1,23 +1,23 @@
 <script lang="ts" setup>
-import { computed, ref } from 'vue';
-import { getSettingsStore } from '@/stores/settings';
+import { ref } from 'vue';
+import { DEFAULT_IMF_POLICIES, getSettingsStore } from '@/stores/settings';
 import { useClassStore } from '@/stores/classes';
 import { usePolicyStore } from '@/stores/policies';
 import ModalComponent from '@/components/ModalComponent.vue';
+import PolicySlider from '@/components/PolicySlider.vue';
 
-const { store, language, showFormula, setImfPolicies } = getSettingsStore();
+const { store, showFormula, imfPolicies, isDefaultImfPolicies } = getSettingsStore();
 
-const baseUrl = import.meta.env.BASE_URL;
-const isModalOpened = ref(false);
+const isImfModalOpened = ref(false);
 
-const showQr = () => {
-    isModalOpened.value = true;
+const openImfModal = () => {
+    isImfModalOpened.value = true;
 };
-const hideQr = () => {
-    isModalOpened.value = false;
+const closeImfModal = () => {
+    isImfModalOpened.value = false;
 };
-const toggleImfAutomation = () => {
-    setImfPolicies.value = !setImfPolicies.value;
+const resetImfPolicies = () => {
+    imfPolicies.value = { ...DEFAULT_IMF_POLICIES };
 };
 const toggleFormula = () => {
     showFormula.value = !showFormula.value;
@@ -29,187 +29,195 @@ function resetStores() {
     useClassStore().$reset();
 }
 
-const imfIcon = computed(() => ({
-    'icon-position-center m-auto w-80 h-100 ': true,
-    'icon-automation': setImfPolicies.value,
-    'icon-imf-label': !setImfPolicies.value,
-}));
-
-const appVersion = `v${__APP_VERSION__}`;
-const licenseUrl = `${__APP_REPO__}/blob/main/LICENSE`;
-const issuesUrl = `${__APP_REPO__}/issues`;
+const reworkUrl = 'https://yvo-niedrich.github.io/hegemony-taxes/';
 </script>
 
 <template>
-    <div class="card bottom">
-        <div class="app-settings">
-            <div class="settings-language no-break">
-                <img
-                    v-for="locale in $i18n.availableLocales"
-                    :src="`${baseUrl}/icons/flag-${locale}.svg`"
-                    :key="`locale-${locale}`"
-                    :class="{ 'language-icon': true, active: $i18n.locale == locale }"
-                    @click="() => ($i18n.locale = language = locale)"
-                />
-            </div>
-            <div class="settings-config no-break">
-                <div class="pointer settings-icon" @click="toggleImfAutomation">
-                    <div :class="imfIcon" />
+    <footer class="utility-bar">
+        <div class="utility-actions">
+            <button
+                type="button"
+                class="utility-btn"
+                :class="{ active: !isDefaultImfPolicies }"
+                :aria-expanded="isImfModalOpened"
+                title="IMF Policy Settings"
+                @click="openImfModal"
+            >
+                <span class="utility-icon icon-automation" aria-hidden="true" />
+                <span class="utility-btn-label">{{ isDefaultImfPolicies ? 'IMF Default' : 'IMF Custom' }}</span>
+            </button>
+
+            <button
+                type="button"
+                class="utility-btn"
+                :class="{ active: showFormula }"
+                :aria-pressed="showFormula"
+                title="Formulas"
+                @click="toggleFormula"
+            >
+                <span class="utility-icon icon-formula" aria-hidden="true" />
+                <span class="utility-btn-label">Formulas</span>
+            </button>
+
+            <button type="button" class="utility-btn" title="Reset" @click="resetStores">
+                <span class="utility-icon icon-reset" aria-hidden="true" />
+                <span class="utility-btn-label">Reset</span>
+            </button>
+
+            <!-- <button type="button" class="utility-btn" title="Share App" @click="showQr">
+                <span class="utility-icon icon-share" aria-hidden="true" />
+                <span class="utility-btn-label">Share App</span>
+            </button> -->
+        </div>
+
+        <div class="utility-meta">
+            <span>&copy; Yvo Niedrich</span>
+            <a :href="reworkUrl" target="_blank" rel="noopener">Reworked from original</a>
+            <!-- <a :href="issuesUrl" target="_blank" rel="noopener">{{ appVersion }}</a>
+            <a :href="licenseUrl" target="_blank" rel="noopener">MIT License</a> -->
+        </div>
+
+        <ModalComponent :show="isImfModalOpened" @modal-close="closeImfModal" name="imf-settings-modal">
+            <template #header>IMF Policies</template>
+            <template #content>
+                <div class="imf-policy-list">
+                    <PolicySlider policy="fiscal" v-model="imfPolicies.fiscal" />
+                    <PolicySlider policy="labor" v-model="imfPolicies.labor" />
+                    <PolicySlider policy="tax" v-model="imfPolicies.tax" />
+                    <PolicySlider policy="health" v-model="imfPolicies.health" />
+                    <PolicySlider policy="education" v-model="imfPolicies.education" />
                 </div>
-                <div class="pointer settings-icon icon-formula" @click="toggleFormula" />
-                <div class="pointer settings-icon icon-reset" @click="resetStores" />
-                <div class="pointer settings-icon icon-share" @click="showQr" />
-                <ModalComponent :show="isModalOpened" @click="hideQr" @modal-close="hideQr" name="qr-modal">
-                    <template #header>Share App</template>
-                    <template #content>
-                        <div class="share-app"><img src="/icons/qr-code.svg" /></div>
-                    </template>
-                </ModalComponent>
-            </div>
-        </div>
-        <div class="settings-license no-break">
-            &copy; Yvo Niedrich
-            <span class="text-separator"> | </span>
-            <a :href="issuesUrl" target="_blank">{{ appVersion }}</a>
-            <span class="text-separator"> | </span>
-            <a :href="licenseUrl" target="_blank">MIT License</a>
-        </div>
-    </div>
+            </template>
+            <template #footer>
+                <div class="imf-modal-footer">
+                    <button type="button" class="utility-btn" @click="resetImfPolicies">Reset</button>
+                    <button type="button" class="utility-btn active" @click="closeImfModal">Save</button>
+                </div>
+            </template>
+        </ModalComponent>
+    </footer>
 </template>
 
-<style lang="scss">
+<style lang="scss" scoped>
 @use '@/assets/styles/breakpoints' as bp;
 
-.share-app {
-    box-shadow: 0 0 10px var(--c-black);
+.imf-policy-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
 
-    border: 6px solid var(--c-white);
-    border-radius: 0.25em;
-    margin: 1.8em auto;
+.imf-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
 
-    width: 14em;
-    height: 14em;
+.utility-bar {
+    margin-top: 1.25rem;
+    padding: 0.65rem 0.9rem;
+    background-color: var(--c-console);
+    border: 1px solid var(--c-console-rule);
+    border-radius: var(--radius-folio);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
 
-    > img {
-        width: 100%;
-        height: 100%;
+    @include bp.below('md') {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.6rem;
     }
 }
 
-.card.bottom {
-    border-color: var(--c-border-dark);
-    border-radius: 0.325rem;
-    background-color: var(--c-surface-settings);
-    margin-top: 0.8em;
-    margin-bottom: 0.5em;
-    padding: 0;
+.utility-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
 
-    display: grid;
-    grid-template-columns: 5fr 3fr;
+.utility-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2rem;
+    padding: 0 0.65rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--c-console-rule);
+    background-color: var(--c-console-well);
+    color: var(--c-console-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background-color 0.14s var(--ease),
+        border-color 0.14s var(--ease),
+        color 0.14s var(--ease);
 
-    @include bp.below('md') {
-        grid-template-columns: 11fr 7fr;
+    &:hover {
+        background-color: var(--c-console-raised);
+        color: var(--c-console-ink);
+    }
+
+    &.active {
+        border-color: var(--c-brass);
+        background-color: var(--c-brass-soft);
+        color: var(--c-console-ink);
     }
 
     @include bp.below('sm') {
-        grid-template-columns: 1fr;
+        padding: 0 0.5rem;
     }
+}
 
-    .app-settings {
-        display: grid;
-        grid-template-columns: 3fr 4fr;
+.utility-icon {
+    width: 1rem;
+    height: 1rem;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    filter: invert(88%);
+    flex-shrink: 0;
+}
 
-        @include bp.below('md') {
-            grid-template-columns: 5fr 9fr;
-        }
+.utility-btn.active .utility-icon {
+    filter: invert(96%);
+}
+
+.utility-btn-label {
+    white-space: nowrap;
+
+    @include bp.below('sm') {
+        font-size: 0.75rem;
     }
+}
 
-    .app-settings > div,
-    .settings-license {
-        padding-top: 0.5em;
-        padding-bottom: 0.3em;
-        text-align: center;
-    }
+.utility-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: 0.78rem;
+    color: var(--c-console-muted);
 
-    .language-icon,
-    .settings-icon {
-        height: 1.4em;
-        margin: 0 0.3em;
-
-        border-radius: 0.325rem;
-    }
-
-    .settings-config,
-    .settings-license {
-        border-color: var(--c-grey-900);
-        border-style: solid;
-        border-width: 0 0 0 1px;
-    }
-
-    .settings-icon {
-        display: inline-block;
-        width: 2.6em;
-        height: 1.4em;
-
-        background-size: 100% 85%;
-        background-repeat: no-repeat;
-        background-position: center;
-
-        background-color: var(--c-grey-400);
-        box-shadow: 0 0 1px var(--c-black);
-        transition:
-            background-color 0.15s var(--ease),
-            transform 0.1s var(--ease);
+    a {
+        color: var(--c-console-muted);
+        text-decoration: underline;
+        text-underline-offset: 2px;
 
         &:hover {
-            background-color: var(--c-white);
-            transform: translateY(-1px);
-        }
-
-        &:active {
-            transform: translateY(0) scale(0.93);
-        }
-
-        .settings-icon .cls-1 {
-            fill: var(--c-black);
+            color: var(--c-console-ink);
+            text-decoration: none;
         }
     }
 
-    .settings-license {
-        color: var(--c-grey-500);
-        line-height: 2.4em;
-        font-size: 0.7em;
-
-        a {
-            color: var(--c-grey-500);
-            text-decoration: underline;
-
-            &:hover {
-                text-decoration: none;
-            }
-        }
-
-        @include bp.below('sm') {
-            border-width: 1px 0 0 0;
-        }
-    }
-
-    .language-icon {
-        opacity: 0.6;
-        cursor: pointer;
-        transition:
-            opacity 0.15s var(--ease),
-            transform 0.1s var(--ease);
-
-        &:hover {
-            opacity: 0.9;
-            transform: translateY(-1px);
-        }
-
-        &.active {
-            opacity: 1;
-            filter: drop-shadow(0px 0px 2px rgb(255 255 255 / 0.3));
-        }
+    @include bp.below('md') {
+        justify-content: space-between;
+        padding-top: 0.45rem;
+        border-top: 1px solid var(--c-console-rule);
     }
 }
 </style>

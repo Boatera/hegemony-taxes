@@ -55,108 +55,103 @@ onClickOutside(target, forceUnshow);
 </script>
 
 <template>
-    <div ref="target" class="tooltip-wrapper" @click="forceShow">
-        <slot />
-        <span :class="tooltipClasses" role="tooltip" :id="tooltipId" inert v-html="formattedText"></span>
+    <div ref="target" class="tooltip-wrapper">
+        <button type="button" class="tooltip-trigger" :aria-describedby="tooltipId" @click="forceShow">
+            <slot />
+        </button>
+        <span :class="tooltipClasses" role="tooltip" :id="tooltipId" v-html="formattedText"></span>
     </div>
 </template>
 
 <style lang="scss">
 .tooltip-wrapper {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+}
+
+.tooltip-trigger {
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: help;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: var(--c-rule-strong);
+    text-underline-offset: 3px;
+
+    &:hover {
+        text-decoration-color: var(--c-ink);
+    }
 }
 
 .tooltip__text {
     visibility: hidden;
     opacity: 0;
+    pointer-events: none;
+    transition:
+        opacity 0.15s var(--ease),
+        visibility 0.15s var(--ease);
 
-    transition: 0.8s;
+    text-align: left;
+    color: var(--c-console-ink);
+    background-color: var(--c-desk);
+    border: 1px solid var(--c-console-rule);
+    font-size: 0.82rem;
+    line-height: 1.4;
+    font-weight: 400;
 
-    text-align: center;
-    color: var(--c-white);
-    font-size: 0.9em;
-
-    padding: 0.2em 0.5em;
-    border-radius: 0.35em;
-    min-width: 15em;
-    background: var(--c-grey-900);
-    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.75);
+    padding: 0.45rem 0.65rem;
+    border-radius: var(--radius-control);
+    width: max-content;
+    max-width: min(17rem, 72vw);
+    box-shadow: 0 6px 16px rgba(10, 17, 22, 0.35);
 
     position: absolute;
-    z-index: 10;
+    z-index: 30;
 
     em {
         font-style: italic;
     }
 
     strong {
-        font-weight: bold;
+        font-weight: 700;
+        color: var(--c-brass);
     }
 }
 
 .tooltip-wrapper .tooltip__text.visible,
-.tooltip-wrapper:hover .tooltip__text {
-    visibility: visible;
-    opacity: 1;
-}
-
-:slotted(*):focus + .tooltip__text {
+.tooltip-wrapper:hover .tooltip__text,
+.tooltip-trigger:focus-visible + .tooltip__text {
     visibility: visible;
     opacity: 1;
 }
 
 .tooltip--top {
-    inset-block-end: 110%;
-    inset-inline-start: 50%;
-    margin-inline-start: -40px;
+    bottom: calc(100% + 6px);
+    left: 0;
 }
 
 .tooltip--bottom {
-    inset-block-start: 110%;
-    inset-inline-start: 50%;
-    margin-inline-start: -40px;
+    top: calc(100% + 6px);
+    left: 0;
 }
 
 .tooltip--left {
-    inset-block-end: 0%;
-    inset-inline-end: 110%;
+    bottom: 0;
+    right: calc(100% + 6px);
 }
 
 .tooltip--right {
-    inset-block-end: 0%;
-    inset-inline-start: 110%;
-}
-
-.tooltip__text::after {
-    content: ' ';
-    position: absolute;
-    border-width: 10px;
-    border-style: solid;
-    border-color: var(--c-grey-900) transparent transparent transparent;
-}
-
-.tooltip--left::after {
-    inset-block-start: 50%;
-    inset-inline-start: 100%;
-    border-color: transparent transparent transparent var(--c-grey-900);
-}
-
-.tooltip--right::after {
-    inset-block-start: 50%;
-    inset-inline-end: 100%;
-    border-color: transparent var(--c-grey-900) transparent transparent;
-}
-
-.tooltip--top::after {
-    inset-block-start: 100%;
-    inset-inline-start: 50%;
-    border-color: var(--c-grey-900) transparent transparent transparent;
-}
-
-.tooltip--bottom::after {
-    inset-block-end: 100%;
-    inset-inline-start: 15%;
-    border-color: transparent transparent var(--c-grey-900) transparent;
+    bottom: 0;
+    left: calc(100% + 6px);
 }
 </style>

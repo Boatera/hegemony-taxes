@@ -7,7 +7,10 @@ const { min, max, format, indicatorClass } = defineProps<{
 }>();
 
 const value = defineModel('value', { default: 0, type: Number });
-const indicator = defineModel('indicator', { default: undefined, type: Number });
+const indicator = defineModel('indicator', {
+    default: undefined,
+    type: Number,
+});
 
 function setValue(num: number) {
     value.value = num;
@@ -23,187 +26,126 @@ function count() {
 </script>
 
 <template>
-    <div class="wrapper" :class="{ tight: count() > 9 }">
-        <div class="range">
-            <div class="range-slider">
-                <div class="sliderthumbs no-select">
-                    <span v-for="i in count() + 1" v-bind:key="i" class="sliderthumb-container">
-                        <span>&nbsp;</span>
-                        <div
-                            @click.prevent="() => setValue(_(i))"
-                            class="sliderthumb-label pointer"
-                            :class="{ active: value == _(i), [indicatorClass || 'indicator-warn']: indicator == _(i) }"
-                        >
-                            {{ format ? format(_(i)) : _(i) }}
-                        </div>
-                    </span>
-                </div>
-                <div class="slider">
-                    <input type="range" v-model="value" :min="min" :max="max" step="1" />
-                </div>
-            </div>
+    <div class="track-slider" :class="{ tight: count() > 9 }">
+        <div class="track-stops no-select">
+            <button
+                v-for="i in count() + 1"
+                :key="i"
+                type="button"
+                class="track-stop tabular-num"
+                :class="{
+                    active: value == _(i),
+                    [indicatorClass || 'indicator-warn']: indicator == _(i),
+                }"
+                :aria-pressed="value == _(i)"
+                @click="() => setValue(_(i))"
+            >
+                {{ format ? format(_(i)) : _(i) }}
+            </button>
         </div>
+        <input class="track-range" type="range" v-model.number="value" :min="min" :max="max" step="1" />
     </div>
 </template>
 
-<style scoped>
-.wrapper {
-    color: var(--c-grey-700);
+<style lang="scss" scoped>
+.track-slider {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 0.2em 0.4em;
-}
-
-.range {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin: 0 auto;
+    flex-direction: column;
+    gap: 0.5rem;
     width: 100%;
 }
 
-.range-slider {
-    flex: 1;
+.track-stops {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 3px;
+    background-color: var(--c-vellum-alt);
+    border: 1px solid var(--c-rule);
+    border-radius: var(--radius-control);
+    padding: 3px;
 }
 
-.sliderthumbs {
-    display: flex;
-    justify-content: space-between;
-    padding: 0 10px 0.8em 10px;
-
-    margin-top: 0px;
-}
-
-.sliderthumbs span {
-    display: flex;
+.track-stop {
+    height: 2.1rem;
+    border: none;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--c-ink-muted);
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    width: 1px;
-    margin-top: 0px;
+    transition:
+        background-color 0.14s var(--ease),
+        color 0.14s var(--ease);
+
+    &:hover:not(.active) {
+        background-color: var(--c-vellum-hover);
+        color: var(--c-ink);
+    }
+
+    &.active {
+        background-color: var(--faction-color, var(--c-ink));
+        color: var(--c-white);
+    }
 }
 
-.sliderthumb-label {
-    position: absolute;
-    padding: 0.1em;
-    min-width: 2em;
-    text-align: center;
-
-    font-weight: bold;
-    font-size: 1.4em;
-    color: var(--c-grey-200);
-
-    opacity: 0.6;
-    text-shadow: var(--c-slider-label-shadow) 0 0 4px;
+.tight .track-stop {
+    font-size: 0.92rem;
+    height: 1.9rem;
 }
 
-.sliderthumb-container:first-child .sliderthumb-label {
-    min-width: 1.25em;
-    margin-left: 0.75em;
-    padding-right: 0.75em;
-}
-
-.sliderthumb-container:last-child .sliderthumb-label {
-    min-width: 1.25em;
-    margin-right: 0.75em;
-    padding-left: 0.75em;
-}
-
-.tight .sliderthumb-label {
-    min-width: 1.5em;
-    font-size: 1.25em;
-}
-
-.sliderthumb-container:first-child .sliderthumb-label {
-    min-width: 1em;
-    margin-left: 0.5em;
-    padding-right: 0.5em;
-}
-
-.sliderthumb-container:last-child .sliderthumb-label {
-    min-width: 1em;
-    margin-right: 0.5em;
-    padding-left: 0.5em;
-}
-
-.sliderthumb-label.active {
-    opacity: 1;
-    color: var(--c-white);
-    text-shadow: var(--c-slider-label-shadow) 0 0 5px;
-}
-
-.slider {
-    margin-right: 4px;
-}
-
-/*=============
-End tick marks
-=========================*/
-
-input[type='range'] {
+.track-range {
     -webkit-appearance: none;
     appearance: none;
+    width: 100%;
+    height: 1.25rem;
     background: transparent;
     cursor: pointer;
-    outline: none;
-    width: 100%;
-}
+    margin: 0;
 
-/* Styles Firefox */
-input[type='range']:focus,
-input[type='range']:focus::-moz-range-thumb {
-    outline: none;
-}
+    &::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 2px;
+        background-color: var(--c-rule-strong);
+    }
 
-input[type='range']::-moz-range-track {
-    background-color: var(--c-slider-track);
-    border-radius: 1em;
-    height: 0.4em;
-}
+    &::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background-color: var(--faction-color, var(--c-ink));
+        border: 2px solid var(--c-white);
+        box-shadow: 0 1px 3px rgba(16, 27, 33, 0.35);
+        margin-top: -6px;
+        transition: transform 0.12s var(--ease);
+    }
 
-input[type='range']::-moz-range-thumb {
-    background-color: var(--c-slider-thumb);
-    border: 1px solid var(--c-slider-thumb-border);
-    box-shadow: var(--c-slider-thumb-shadow) 0px 0px 4px;
-    border-radius: 1.2em;
-    height: 1em;
-    width: 1em;
-    transition: 0.2s ease-in-out;
-}
+    &::-moz-range-track {
+        height: 4px;
+        border-radius: 2px;
+        background-color: var(--c-rule-strong);
+    }
 
-/* Styles Webkit */
-input[type='range']:focus::-webkit-slider-thumb {
-    outline: none;
-}
+    &::-moz-range-thumb {
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background-color: var(--faction-color, var(--c-ink));
+        border: 2px solid var(--c-white);
+        box-shadow: 0 1px 3px rgba(16, 27, 33, 0.35);
+        transition: transform 0.12s var(--ease);
+    }
 
-input[type='range']::-webkit-slider-runnable-track {
-    background-color: var(--c-slider-track);
-    border-radius: 1em;
-    height: 0.4em;
-}
-
-input[type='range']::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    margin-top: -0.4em;
-}
-
-input[type='range']::-webkit-slider-thumb {
-    background-color: var(--c-slider-thumb);
-    border: 1px solid var(--c-slider-thumb-border);
-    box-shadow: var(--c-slider-thumb-shadow) 0px 0px 4px;
-    border-radius: 1.2em;
-    height: 1em;
-    width: 1em;
-    transition: 0.2s ease-in-out;
-}
-
-input[type='range']:hover::-moz-range-thumb {
-    background-color: var(--c-slider-thumb-hover);
-    box-shadow: var(--c-slider-thumb-shadow) 0px 0px 7px;
-}
-
-input[type='range']:hover::-webkit-slider-thumb {
-    background-color: var(--c-slider-thumb-hover);
-    box-shadow: var(--c-slider-thumb-shadow) 0px 0px 7px;
+    &:hover::-webkit-slider-thumb,
+    &:hover::-moz-range-thumb {
+        transform: scale(1.15);
+    }
 }
 </style>

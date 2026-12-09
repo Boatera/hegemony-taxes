@@ -1,102 +1,178 @@
 @use 'breakpoints' as bp;
 
 #app {
-    max-width: 1280px;
+    max-width: 1260px;
     margin: 0 auto;
-    padding: 0.4em 0.2em;
-    font-weight: normal;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
 }
 
-.container {
+.workspace-grid {
     display: grid;
-    grid-template-columns: 2fr 3fr; /* Two columns with equal width */
-    grid-gap: 0; /* Gap between grid items */
-    transition: 0.2s ease-in-out;
+    grid-template-columns: minmax(310px, 360px) 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.policy-column-rail {
+    position: sticky;
+    top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.ledger-workspace {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
 }
 
 @include bp.below('xl') {
-    .container {
-        grid-template-columns: 1fr 2fr;
+    .workspace-grid {
+        grid-template-columns: minmax(290px, 330px) 1fr;
+        gap: 1rem;
     }
-}
 
-@include bp.below('lg') {
-    .container {
-        grid-template-columns: 2fr 5fr;
-    }
-}
-
-@include bp.below('md') {
-    .container {
+    .ledger-workspace {
         grid-template-columns: 1fr;
     }
-    #app {
-        padding-right: 0.4em;
-    }
-
-    .tax-multiplier {
-        position: sticky;
-        z-index: 15;
-        top: 0;
-        left: 0;
-        background-color: var(--c-app-bg);
-
-        box-shadow:
-            0 1px 5px var(--c-app-bg),
-            0 2px 5px var(--c-app-bg);
-    }
-
-    .column.class-wrapper {
-        margin-top: 1.5em;
-        margin-bottom: 1.5em;
-    }
-}
-
-.card {
-    border: var(--card-border);
-    border-radius: 0.6rem;
-    /* Vertical padding scales fluidly with viewport width, replacing the
-       former desktop/mobile step. */
-    padding: clamp(0.75rem, 2vw, 1.25rem) 0.8em;
-    margin: 0.2em;
-    background-image: var(--card-sheen);
-    box-shadow: var(--shadow-card);
-}
-
-.card.narrow {
-    padding: 0.4em 0.8em;
 }
 
 @include bp.below('md') {
-    .card.narrow {
-        padding: 0.6em 0.8em;
+    #app {
+        padding: 0.5rem 0.65rem 1.25rem;
+    }
+
+    .workspace-grid {
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+    }
+
+    .policy-column-rail {
+        position: static;
     }
 }
 
-@include bp.between('md', 'lg') {
-    .card.narrow {
-        padding-left: 0.25em;
-    }
+/* ---- Shared Ledger Folio Surface (Class & State panels) ---- */
+.ledger-folio {
+    container-type: inline-size;
+    background-color: var(--c-vellum);
+    color: var(--c-ink);
+    border: 1px solid var(--c-rule-strong);
+    border-top: 5px solid var(--faction-color, var(--c-class-state));
+    border-radius: var(--radius-folio);
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
 }
 
-.split {
-    display: grid;
-    grid-template-columns: 3.5em auto;
-
-    .tooltip-wrapper {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
+.folio-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem 0.7rem;
+    border-bottom: 1px solid var(--c-rule);
 }
 
-.parameter-label {
+.folio-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.folio-emblem {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100%;
-    font-size: 0.9rem;
-    font-weight: bold;
-    text-align: center;
+    flex-shrink: 0;
+}
+
+.folio-title {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
     line-height: 1.1;
+    color: var(--c-ink);
+}
+
+.folio-body {
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.folio-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.folio-field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+}
+
+.folio-field-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--c-ink);
+    line-height: 1.25;
+}
+
+.tabular-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.cover-needs-box {
+    background-color: var(--c-vellum-alt);
+    border: 1px solid var(--c-rule);
+    border-radius: var(--radius-control);
+    padding: 0.65rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.cover-needs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.cover-needs-subtotal {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    line-height: 1;
+    color: var(--faction-color, var(--c-ink));
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.2rem;
+}
+
+.cover-needs-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    align-items: start;
+
+    @include bp.below('sm') {
+        grid-template-columns: 1fr;
+    }
+}
+
+.cover-needs-sublabel {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--c-ink-muted);
 }

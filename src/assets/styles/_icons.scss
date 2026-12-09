@@ -8,10 +8,6 @@
     background-image: url('@/assets/icon-workers.svg');
 }
 
-.icon-income {
-    background-image: url('@/assets/icon-income.svg');
-}
-
 .icon-business-m {
     background-image: url('@/assets/icon-business-m.svg');
 }
@@ -22,26 +18,6 @@
 
 .icon-business-s {
     background-image: url('@/assets/icon-business-s.svg');
-}
-
-.icon-revenue {
-    background-image: url('@/assets/icon-revenue.svg');
-}
-
-.icon-wages {
-    background-image: url('@/assets/icon-wages.svg');
-}
-
-.icon-food {
-    background-image: url('@/assets/icon-food.svg');
-}
-
-.icon-treasury {
-    background-image: url('@/assets/icon-treasury.svg');
-}
-
-.icon-loan {
-    background-image: url('@/assets/icon-loan.svg');
 }
 
 .icon-share {
@@ -56,31 +32,17 @@
     background-image: url('@/assets/icon-tax-multiplier.svg');
 }
 
-.icon-tax-multiplier-black {
-    background-image: url('@/assets/icon-tax-multiplier-black.svg');
-}
-
 .icon-automation {
     background-image: url('@/assets/icon-default.svg');
 }
 
-.icon-imf,
-.tax-formula:not(.detailed) .tax-formula-icon.icon-imf {
+.icon-imf {
     background-image: url('@/assets/icon-imf-logo.svg');
-    background-size: 1.4em;
-}
-
-.lang-de .icon-imf,
-.lang-de .tax-formula:not(.detailed) .tax-formula-icon.icon-imf {
-    background-image: url('@/assets/icon-imf-logo-de.svg');
+    background-size: contain;
 }
 
 .icon-imf-label {
     background-image: url('@/assets/icon-imf-text.svg');
-}
-
-.lang-de .icon-imf-label {
-    background-image: url('@/assets/icon-imf-text-de.svg');
 }
 
 .icon-reset {
@@ -97,35 +59,25 @@
 
 .indicator-warn {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
 }
 
 .indicator-warn::after {
     content: '';
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    z-index: 1;
-
-    width: 1.5em;
-    height: 1.5em;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.05rem;
+    height: 1.05rem;
     background-color: var(--c-warn);
     background-image: url('@/assets/indicator_warn.svg');
     background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
     border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--c-white);
-    font-size: 10px;
-    font-weight: bold;
-
-    -webkit-filter: drop-shadow(0 0 0.25em var(--c-warn));
-    filter: drop-shadow(0 0 0.25em var(--c-warn));
 }
 
 .soft .indicator-warn::after {
     background-color: var(--c-warn-soft);
-    -webkit-filter: drop-shadow(0 0 0.25em var(--c-warn-soft));
-    filter: drop-shadow(0 0 0.25em var(--c-warn-soft));
 }

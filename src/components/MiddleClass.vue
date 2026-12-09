@@ -11,129 +11,95 @@ const { mEmployments, mBusinesses } = getClassStore();
 
 const mIncomeTax = computed(() => incomeTax.value * mEmployments.value);
 const employmentTax = computed(() => taxMultiplier.value * mBusinesses.value);
+const totalTax = computed(() => mIncomeTax.value + employmentTax.value);
 </script>
 
 <template>
-    <div class="middle-class card">
-        <h3>{{ $t('header.middleclass') }}</h3>
-
-        <div class="middleclass-parameters">
-            <div class="split middleclass-operational">
-                <Tooltip :text="$t('hint.middle.employmentTax')">
+    <article class="ledger-folio middle-class">
+        <header class="folio-header">
+            <div class="folio-identity">
+                <div class="folio-emblem" aria-hidden="true">
                     <div class="parameter-icon icon-business-m" />
-                </Tooltip>
-                <div class="middleclass-parameter parameter-businesses">
+                </div>
+                <h2 class="folio-title">Middle Class</h2>
+            </div>
+        </header>
+
+        <div class="folio-body">
+            <div class="middle-grid">
+                <div class="folio-field">
+                    <div class="folio-field-label-row">
+                        <Tooltip text="**Operational** Companies you own">
+                            <span class="folio-field-label"> Operational Companies </span>
+                        </Tooltip>
+                    </div>
                     <NumberInput :min="0" :max="8" v-model.number="mBusinesses" />
                 </div>
-            </div>
 
-            <div class="split middleclass-labor">
-                <Tooltip :text="$t('hint.middle.incomeTax')">
-                    <div class="parameter-icon icon-business-c">
-                        <div class="parameter-icon icon-business-s"></div>
+                <div class="folio-field">
+                    <div class="folio-field-label-row">
+                        <Tooltip text="The number of Companies, other than your own, where you have Workers">
+                            <span class="folio-field-label"> Employer Companies </span>
+                        </Tooltip>
                     </div>
-                </Tooltip>
-                <div class="middleclass-parameter parameter-employment">
                     <NumberInput :min="0" :max="24" v-model.number="mEmployments" />
                 </div>
             </div>
         </div>
 
         <TaxFormula class="no-select">
-            <div class="detailed-content">
-                <div class="label-group no-break">
-                    <div class="label-group-content">
-                        {{ mEmployments }}&times;
-                        <span :class="{ 'pr-1 indicator-warn': imfRelevant }">{{ incomeTax }}</span>
-                        <vardis />
-                        &equals; {{ mIncomeTax }}
-                        <vardis />
-                    </div>
-                    <div class="label-group-label">{{ $t('taxes.income') }}</div>
+            <template #details>
+                <div class="formula-row">
+                    <span class="formula-row-label">Income Tax</span>
+                    <span class="formula-row-math">
+                        <span>{{ mEmployments }}</span>
+                        <span>&times;</span>
+                        <span :class="{ 'indicator-warn': imfRelevant }">
+                            {{ incomeTax }}
+                            <vardis />
+                        </span>
+                        <span class="formula-row-equals">= {{ mIncomeTax }} <vardis /></span>
+                    </span>
                 </div>
 
-                <span class="formula-separator">&plus;</span>
-
-                <div class="label-group no-break">
-                    <div class="label-group-content">
-                        {{ taxMultiplier }}
-                        <vardis /> &times; {{ mBusinesses }} &equals; {{ employmentTax }}
-                        <vardis />
-                    </div>
-                    <div class="label-group-label">{{ $t('taxes.employment') }}</div>
+                <div class="formula-row">
+                    <span class="formula-row-label">Employment Tax</span>
+                    <span class="formula-row-math">
+                        <span>{{ taxMultiplier }} <vardis /></span>
+                        <span>&times;</span>
+                        <span>{{ mBusinesses }}</span>
+                        <span class="formula-row-equals">= {{ employmentTax }} <vardis /></span>
+                    </span>
                 </div>
-            </div>
-            <span class="detailed-content formula-separator">&rArr;&nbsp;</span>
+            </template>
 
-            <span class="formula-result">
+            <template #label>Tax Due</template>
+
+            <template #result>
                 <span :class="{ 'indicator-warn': !showFormula && imfRelevant }">
-                    {{ mIncomeTax + employmentTax }}
+                    {{ totalTax }}
                     <vardis />
                 </span>
-            </span>
+            </template>
         </TaxFormula>
-    </div>
+    </article>
 </template>
 
-<style lang="scss">
+<style lang="scss" scoped>
 @use '@/assets/styles/breakpoints' as bp;
 
 .middle-class {
-    container-type: inline-size;
-    background-color: var(--c-class-middle);
-    color: var(--c-white);
-    text-shadow: var(--c-app-bg) 0 0 1px;
+    --faction-color: var(--c-class-middle);
+    --faction-tint: var(--c-class-middle-tint);
+}
 
-    .middleclass-parameters {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+.middle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
 
-        @include bp.below('sm') {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .icon-business-c {
-        background-size: 65%;
-        background-position: 10% 5%;
-        filter: drop-shadow(0px 0px 1px rgb(255 255 255 / 0.75));
-    }
-
-    .icon-business-s {
-        background-size: 65%;
-        background-position: 90% 95%;
-        filter: drop-shadow(0px 0px 1px rgb(255 255 255 / 0.5));
-    }
-
-    .icon-business-m {
-        background-size: 2.75em;
-        filter: drop-shadow(0px 0px 8px rgb(0 0 0 / 0.75));
-    }
-
-    .middleclass-parameter {
-        margin: 0.5em 10%;
-
-        @include bp.below('sm') {
-            margin: 0.5em 2.3em;
-        }
-    }
-
-    .middleclass-divider {
-        background-color: var(--c-divider);
-        height: 1px;
-        border: 1px solid var(--c-divider-border);
-        border-left-width: 0;
-        border-right-width: 0;
-        margin: 0 2em;
-    }
-
-    .middle-class .split {
-        margin: 0.8em 0;
-    }
-
-    .middle-class-logo {
-        padding: 0 0.5em 0 0;
-        text-align: center;
+    @include bp.below('sm') {
+        grid-template-columns: 1fr;
     }
 }
 </style>

@@ -1,6 +1,7 @@
 import { defineStore, storeToRefs } from 'pinia';
 import { useStorage } from '@vueuse/core';
 import { computed } from 'vue';
+import { DEFAULT_IMF_POLICIES, useSettingsStore, type ImfPolicies } from '@/stores/settings';
 
 export const usePolicyStore = defineStore('policies', () => {
     const fiscal = useStorage('policies.fiscal', 2);
@@ -37,7 +38,7 @@ export const usePolicyStore = defineStore('policies', () => {
         imfLabor.value = -1;
     }
 
-    function $imf(applyChanges = true) {
+    function $imf(applyChanges = true, customPolicies?: ImfPolicies) {
         if (imfLabor.value !== -1) {
             imfLabor.value = -1;
             return;
@@ -46,11 +47,12 @@ export const usePolicyStore = defineStore('policies', () => {
         imfLabor.value = labor.value;
         if (!applyChanges) return;
 
-        fiscal.value = 2;
-        labor.value = 2;
-        tax.value = 0;
-        health.value = 1;
-        education.value = 2;
+        const target = customPolicies ?? useSettingsStore().imfPolicies ?? DEFAULT_IMF_POLICIES;
+        fiscal.value = target.fiscal;
+        labor.value = target.labor;
+        tax.value = target.tax;
+        health.value = target.health;
+        education.value = target.education;
     }
 
     return {

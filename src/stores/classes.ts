@@ -10,9 +10,13 @@ export const useClassStore = defineStore('classes', () => {
     const cRevenue = useStorage('classes.cRevenue', 120);
     const cWages = useStorage('classes.cWages', 0);
     const cFoodSold = useStorage('classes.cFoodSold', 0);
+    const cFoodPrice = useStorage('classes.cFoodPrice', 9);
     const sTreasury = useStorage('classes.sTreasury', 150);
     const sWages = useStorage('classes.sWages', 0);
     const sLoans = useStorage('classes.sLoans', 0);
+    const sFoodSold = useStorage('classes.sFoodSold', 0);
+    const sImportTax = useStorage('classes.sImportTax', 5);
+    const sCompaniesSold = useStorage('classes.sCompaniesSold', 0);
 
     function $reset() {
         population.value = 3;
@@ -21,11 +25,15 @@ export const useClassStore = defineStore('classes', () => {
         cIncome.value = 120;
         cBusinesses.value = 3;
         cRevenue.value = 120;
-        cWages.value = 0;
+        cWages.value = 60;
         cFoodSold.value = 0;
+        cFoodPrice.value = 12;
         sTreasury.value = 150;
-        sWages.value = 0;
+        sWages.value = 60;
         sLoans.value = 0;
+        sFoodSold.value = 0;
+        sImportTax.value = 5;
+        sCompaniesSold.value = 0;
     }
 
     return {
@@ -37,9 +45,13 @@ export const useClassStore = defineStore('classes', () => {
         cRevenue,
         cWages,
         cFoodSold,
+        cFoodPrice,
         sTreasury,
         sWages,
         sLoans,
+        sFoodSold,
+        sImportTax,
+        sCompaniesSold,
         $reset,
     };
 });

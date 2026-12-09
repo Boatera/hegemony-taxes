@@ -2,183 +2,197 @@
 import { computed } from 'vue';
 import { getPolicyStore } from '@/stores/policies';
 import { getClassStore } from '@/stores/classes';
+import { calculateCapitalistTaxes } from '@/utils/corporateTax';
+import NumberSlider from '@/components/NumberSlider.vue';
 import Tooltip from '@/components/Tooltip.vue';
 
+const foodPrices = [9, 12, 15] as const;
+
 const { tax, taxMultiplier } = getPolicyStore();
-const { cBusinesses, cRevenue, cWages, cFoodSold } = getClassStore();
+const { cBusinesses, cRevenue, cWages, cFoodSold, cFoodPrice } = getClassStore();
 
-const corporateTaxTable = {
-    4: [0, 0, 0],
-    9: [1, 2, 2],
-    24: [5, 5, 4],
-    49: [12, 10, 7],
-    99: [24, 15, 10],
-    199: [40, 30, 20],
-    299: [100, 70, 40],
-    99999: [160, 120, 60],
-};
+const taxLetter = computed(() => ['A', 'B', 'C'][tax.value] ?? 'A');
 
-function getCorporateTax(income: number, policy: number): number {
-    for (const [key, value] of Object.entries(corporateTaxTable)) {
-        if (income <= Number(key)) {
-            return value[policy] ?? NaN;
-        }
-    }
-    return NaN;
-}
+const cFoodPriceIndex = computed({
+    get: () => {
+        const idx = foodPrices.indexOf(cFoodPrice.value as (typeof foodPrices)[number]);
+        return idx >= 0 ? idx : 0;
+    },
+    set: (idx: number) => {
+        cFoodPrice.value = foodPrices[idx] ?? 9;
+    },
+});
 
-const cGrossIncome = computed(() => cRevenue.value - cWages.value + cFoodSold.value);
-const employmentTax = computed(() => taxMultiplier.value * cBusinesses.value);
-const corporateTax = computed(() => getCorporateTax(cGrossIncome.value - employmentTax.value, tax.value));
+const capitalistSummary = computed(() =>
+    calculateCapitalistTaxes({
+        revenue: cRevenue.value,
+        wages: cWages.value,
+        foodSold: cFoodSold.value,
+        foodPrice: cFoodPrice.value,
+        businesses: cBusinesses.value,
+        taxPolicy: tax.value,
+        taxMultiplier: taxMultiplier.value,
+    }),
+);
 </script>
 
 <template>
-    <div class="capitalist-class card">
-        <h3>{{ $t('header.capitalist') }}</h3>
+    <article class="ledger-folio capitalist-class">
+        <header class="folio-header">
+            <div class="folio-identity">
+                <div class="folio-emblem" aria-hidden="true">
+                    <div class="parameter-icon icon-business-c" />
+                </div>
+                <h2 class="folio-title">Capitalist Class</h2>
+            </div>
+        </header>
 
-        <div class="capitalist-parameters">
-            <!-- Row 1: Revenue field on top (full width) -->
-            <div class="split full-width">
-                <Tooltip :text="$t('hint.capitalist.revenue')">
-                    <div class="parameter-label">{{ $t('taxes.revenue') }}</div>
-                </Tooltip>
-                <div class="capitalist-parameter parameter-revenue">
+        <div class="folio-body">
+            <div class="capitalist-grid">
+                <div class="folio-field">
+                    <div class="folio-field-label-row">
+                        <Tooltip text="Money in the Revenue area at the end of the round.">
+                            <span class="folio-field-label">Revenue</span>
+                        </Tooltip>
+                    </div>
                     <NumberInput :min="0" :max="999" :intervalTimeout="40" v-model.number="cRevenue" />
                 </div>
-            </div>
 
-            <!-- Row 2: Wages and Food Sold -->
-            <div class="split">
-                <Tooltip :text="$t('hint.capitalist.wages')">
-                    <div class="parameter-label">{{ $t('taxes.wages') }}</div>
-                </Tooltip>
-                <div class="capitalist-parameter parameter-wages">
-                    <NumberInput :min="0" :max="999" :intervalTimeout="40" v-model.number="cWages" />
+                <div class="folio-field">
+                    <div class="folio-field-label-row">
+                        <Tooltip text="Wages paid to workers during production phase.">
+                            <span class="folio-field-label">Wages</span>
+                        </Tooltip>
+                    </div>
+                    <NumberInput :min="0" :max="995" :step="5" :intervalTimeout="100" v-model.number="cWages" />
                 </div>
-            </div>
 
-            <div class="split">
-                <Tooltip :text="$t('hint.capitalist.foodSold')">
-                    <div class="parameter-label">{{ $t('taxes.coverNeeds') }}</div>
-                </Tooltip>
-                <div class="capitalist-parameter parameter-food">
-                    <NumberInput :min="0" :max="999" :intervalTimeout="40" v-model.number="cFoodSold" />
+                <div class="cover-needs-box full-width">
+                    <div class="cover-needs-header">
+                        <Tooltip text="Money from food sold during Cover Needs.">
+                            <span class="folio-field-label">Cover Needs</span>
+                        </Tooltip>
+                        <span class="cover-needs-subtotal tabular-num">
+                            +{{ capitalistSummary.foodRevenue }}
+                            <vardis />
+                        </span>
+                    </div>
+
+                    <div class="cover-needs-controls">
+                        <div class="folio-field">
+                            <div class="folio-field-label-row">
+                                <span class="cover-needs-sublabel">Food Sold</span>
+                            </div>
+                            <NumberInput :min="0" :max="999" v-model.number="cFoodSold" />
+                        </div>
+
+                        <div class="folio-field">
+                            <div class="folio-field-label-row">
+                                <span class="cover-needs-sublabel">Food Price</span>
+                            </div>
+                            <NumberSlider :min="0" :max="2" :format="(x: number) => foodPrices[x]" v-model:value="cFoodPriceIndex" />
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Row 3: Gross Income side-by-side with Operational Company at bottom -->
-            <div class="split">
-                <Tooltip :text="$t('hint.capitalist.corporateTax')">
-                    <div class="parameter-label">{{ $t('taxes.grossIncome') }}</div>
-                </Tooltip>
-                <div class="capitalist-parameter parameter-gross-income">
-                    <div class="gross-income-box">
-                        {{ cGrossIncome }}
+                <div class="folio-field">
+                    <div class="folio-field-label-row">
+                        <Tooltip text="Gross income before taxes">
+                            <span class="folio-field-label">Gross Income</span>
+                        </Tooltip>
+                    </div>
+                    <div class="gross-income-box tabular-num">
+                        {{ capitalistSummary.grossIncome }}
                         <vardis />
                     </div>
                 </div>
-            </div>
 
-            <div class="split">
-                <Tooltip :text="$t('hint.capitalist.employmentTax')">
-                    <div class="parameter-icon icon-business-c" />
-                </Tooltip>
-                <div class="capitalist-parameter parameter-businesses">
+                <div class="folio-field">
+                    <div class="folio-field-label-row">
+                        <Tooltip text="**Operational** Companies you own">
+                            <span class="folio-field-label"> Operational Companies </span>
+                        </Tooltip>
+                    </div>
                     <NumberInput :min="0" :max="12" v-model.number="cBusinesses" />
                 </div>
             </div>
         </div>
 
         <TaxFormula class="no-select">
-            <div class="detailed-content">
-                <div class="label-group no-break">
-                    <div class="label-group-content">
-                        {{ taxMultiplier }}
-                        <vardis /> &times; {{ cBusinesses }} &equals; {{ employmentTax }}
-                        <vardis />
-                    </div>
-                    <div class="label-group-label">{{ $t('taxes.employment') }}</div>
+            <template #details>
+                <div class="formula-row">
+                    <span class="formula-row-label">Employment Tax</span>
+                    <span class="formula-row-math">
+                        <span>{{ taxMultiplier }} <vardis /></span>
+                        <span>&times;</span>
+                        <span>{{ cBusinesses }}</span>
+                        <span class="formula-row-equals">= {{ capitalistSummary.employmentTax }} <vardis /></span>
+                    </span>
                 </div>
 
-                <span class="formula-separator">&plus;</span>
-
-                <div class="label-group no-break">
-                    <div class="label-group-content" style="min-width: 3.5em">&nbsp;&nbsp;{{ corporateTax }} <vardis />&nbsp;&nbsp;</div>
-                    <div class="label-group-label">{{ $t('taxes.corporate') }}</div>
+                <div class="formula-row">
+                    <span class="formula-row-label">Taxable Income</span>
+                    <span class="formula-row-math">
+                        <span>{{ capitalistSummary.grossIncome }} <vardis /></span>
+                        <span>&minus;</span>
+                        <span>{{ capitalistSummary.employmentTax }} <vardis /></span>
+                        <span class="formula-row-equals">= {{ capitalistSummary.taxableIncome }} <vardis /></span>
+                    </span>
                 </div>
-            </div>
-            <span class="detailed-content formula-separator">&rArr;&nbsp;</span>
-            <span class="formula-result">
-                {{ employmentTax + corporateTax }}
+
+                <div class="formula-row">
+                    <span class="formula-row-label">Corporate Tax</span>
+                    <span class="formula-row-math">
+                        <span>{{ capitalistSummary.taxableIncome }} <vardis /></span>
+                        <span>({{ capitalistSummary.corporateTaxBracket }}, Tax {{ taxLetter }})</span>
+                        <span class="formula-row-equals">= {{ capitalistSummary.corporateTax }} <vardis /></span>
+                    </span>
+                </div>
+            </template>
+
+            <template #label>Tax Due</template>
+
+            <template #result>
+                {{ capitalistSummary.totalTax }}
                 <vardis />
-            </span>
+            </template>
         </TaxFormula>
-    </div>
+    </article>
 </template>
 
-<style lang="scss">
+<style lang="scss" scoped>
 @use '@/assets/styles/breakpoints' as bp;
 
 .capitalist-class {
-    container-type: inline-size;
-    background-color: var(--c-class-capitalist);
-    color: var(--c-white);
-    text-shadow: var(--c-app-bg) 0 0 1px;
+    --faction-color: var(--c-class-capitalist);
+    --faction-tint: var(--c-class-capitalist-tint);
+}
 
-    .capitalist-parameters {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
+.capitalist-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
 
-        .full-width {
-            grid-column: 1 / -1;
-        }
-
-        @include bp.below('sm') {
-            grid-template-columns: 1fr;
-        }
+    .full-width {
+        grid-column: 1 / -1;
     }
 
-    .capitalist-parameter {
-        margin: 0.5em 10%;
-
-        @include bp.below('sm') {
-            margin: 0.5em 2.3em;
-        }
+    @include bp.below('sm') {
+        grid-template-columns: 1fr;
     }
+}
 
-    .full-width .capitalist-parameter {
-        margin: 0.5em 5%;
-
-        @include bp.below('sm') {
-            margin: 0.5em 2.3em;
-        }
-    }
-
-    .gross-income-box {
-        display: block;
-        text-align: center;
-        border-radius: 0.4rem;
-        border: 1px solid var(--c-grey-800);
-        background-color: rgba(255, 255, 255, 0.85);
-        color: var(--c-black);
-        font-size: 1.25rem;
-        font-weight: bold;
-        padding: 0.5rem 0;
-        line-height: 1.3;
-    }
-
-    .icon-business-c {
-        background-size: 2.75em;
-        filter: drop-shadow(0px 0px 8px rgb(0 0 0 / 0.75));
-    }
-
-    .icon-business-s {
-        background-size: 2.75em;
-        filter: drop-shadow(0px 0px 8px rgb(0 0 0 / 0.75));
-    }
-
-    .icon-income {
-        background-size: 90%;
-    }
+.gross-income-box {
+    height: 2.6rem;
+    border-radius: var(--radius-control);
+    border: 1px dashed var(--c-rule-strong);
+    background-color: var(--c-vellum-alt);
+    color: var(--c-ink);
+    font-size: 1.15rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
 }
 </style>

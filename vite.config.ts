@@ -34,7 +34,7 @@ export default defineConfig({
                 name: 'Hegemony Taxes',
                 short_name: 'Taxes',
                 description: 'Simplify tax payments in Hegemony',
-                theme_color: '#35464D',
+                theme_color: '#131D24',
                 icons: [
                     {
                         src: 'android-chrome-192x192.png',

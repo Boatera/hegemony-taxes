@@ -201,19 +201,21 @@ export default defineComponent({
 <template>
     <div class="number-input">
         <button
-            class="number-input-button pointer number-input-button-minus"
+            class="number-input-button number-input-button-minus"
             type="button"
-            tabindex="-1"
+            aria-label="Decrease value"
             :disabled="disabled || readonly || !decreasable"
             @mousedown.prevent="touchStarted(decrease)"
             @touchstart.prevent="touchStarted(decrease)"
             @mouseup.prevent="touchEnded"
             @touchend.prevent="touchEnded"
             @mouseout="touchEnded"
+            @keydown.enter.prevent="decrease"
+            @keydown.space.prevent="decrease"
         />
         <input
             ref="input"
-            class="number-input-input"
+            class="number-input-input tabular-num"
             v-bind="attrs"
             type="number"
             :name="name"
@@ -229,156 +231,123 @@ export default defineComponent({
             @paste="paste"
         />
         <button
-            class="number-input-button pointer number-input-button-plus"
+            class="number-input-button number-input-button-plus"
             type="button"
-            tabindex="-1"
+            aria-label="Increase value"
             :disabled="disabled || readonly || !increasable"
             @mousedown.prevent="touchStarted(increase)"
             @touchstart.prevent="touchStarted(increase)"
             @mouseup.prevent="touchEnded"
             @touchend.prevent="touchEnded"
             @mouseout="touchEnded"
+            @keydown.enter.prevent="increase"
+            @keydown.space.prevent="increase"
         />
     </div>
 </template>
 
-<style lang="scss">
-@use '@/assets/styles/breakpoints' as bp;
-
+<style lang="scss" scoped>
 .number-input {
-    display: block;
-    font-size: 0;
-    max-width: 100%;
+    display: grid;
+    grid-template-columns: 2.55rem 1fr 2.55rem;
+    align-items: stretch;
+    width: 100%;
+    height: 2.6rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--c-rule-strong);
+    background-color: var(--c-white);
     overflow: hidden;
-    position: relative;
+    transition: border-color 0.15s var(--ease);
 
-    border-radius: 0.4rem;
-    border: 1px solid var(--c-grey-800);
+    &:focus-within {
+        border-color: var(--faction-color, var(--c-ink));
+    }
+}
 
-    & > input {
-        -moz-appearance: textfield;
-        text-align: center;
-        border-radius: 0.4rem;
-        font-size: 1.25rem;
-        padding: 0.5rem 0;
+.number-input-input {
+    -moz-appearance: textfield;
+    appearance: textfield;
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--c-ink);
+    padding: 0 0.25rem;
 
-        font-weight: bold;
-        width: 100%;
-
-        background-color: rgba(255, 255, 255, 0.8);
-        border: 1px solid var(--c-grey-250);
-        display: block;
-        line-height: 1.3;
-        max-width: 100%;
-        transition: border-color 0.15s;
-
-        &::-webkit-outer-spin-button,
-        &::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-        }
-
-        &:focus {
-            outline: none;
-        }
-
-        &:disabled,
-        &[readonly] {
-            background-color: var(--c-off-white);
-        }
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
     }
 
-    & > .number-input-button {
-        background-color: rgba(255, 255, 255, 0.6);
-        border: 0;
-        bottom: 1px;
+    &:focus {
+        outline: none;
+    }
+
+    &:disabled,
+    &[readonly] {
+        background-color: var(--c-vellum-alt);
+        color: var(--c-ink-muted);
+    }
+}
+
+.number-input-button {
+    position: relative;
+    border: none;
+    background-color: var(--c-vellum-alt);
+    cursor: pointer;
+    padding: 0;
+    transition:
+        background-color 0.14s var(--ease),
+        opacity 0.14s var(--ease);
+
+    &.number-input-button-minus {
+        border-right: 1px solid var(--c-rule);
+    }
+
+    &.number-input-button-plus {
+        border-left: 1px solid var(--c-rule);
+    }
+
+    &::before,
+    &::after {
+        content: '';
         position: absolute;
-        top: 1px;
-        width: 3.2rem;
-        z-index: 1;
-        transition:
-            background-color 0.15s var(--ease),
-            transform 0.08s var(--ease);
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: var(--c-ink);
+        transition: background-color 0.14s var(--ease);
+    }
 
-        &:focus {
-            outline: none;
-        }
+    &::before {
+        width: 0.7rem;
+        height: 2px;
+    }
 
-        &:hover {
-            background-color: rgba(255, 255, 255, 0.85);
+    &::after {
+        width: 2px;
+        height: 0.7rem;
+    }
 
-            &::before,
-            &::after {
-                background-color: var(--c-grey-900);
-            }
-        }
+    &.number-input-button-minus::after {
+        display: none;
+    }
 
-        &:active {
-            transform: scale(0.92);
-        }
+    &:hover:not(:disabled) {
+        background-color: var(--c-vellum-hover);
+    }
 
-        &:disabled {
-            opacity: 0.65;
+    &:active:not(:disabled) {
+        background-color: var(--c-rule);
+    }
 
-            &::before,
-            &::after {
-                background-color: rgba(119, 119, 119, 0.75);
-            }
-        }
-
-        &::before,
-        &::after {
-            background-color: var(--c-black);
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            transition: background-color 0.15s;
-        }
-
-        &::before {
-            height: 2px;
-            width: 35%;
-        }
-
-        &::after {
-            height: 40%;
-            width: 2px;
-        }
-
-        &.number-input-button-minus {
-            border-bottom-right-radius: 0;
-            border-right: 1px solid var(--c-grey-250);
-            border-top-right-radius: 0;
-            left: 1px;
-
-            &::after {
-                visibility: hidden;
-            }
-        }
-
-        &.number-input-button-plus {
-            border-bottom-left-radius: 0;
-            border-left: 1px solid var(--c-grey-250);
-            border-top-left-radius: 0;
-            right: 1px;
-        }
-
-        @include bp.between('md', 'lg') {
-            width: 2.6rem;
-
-            &::after {
-                height: 35%;
-            }
-        }
-
-        @include bp.below('md') {
-            width: 2.85rem;
-
-            &::after {
-                height: 36%;
-            }
-        }
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
     }
 }
 </style>
