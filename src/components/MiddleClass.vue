@@ -29,20 +29,20 @@ const totalTax = computed(() => mIncomeTax.value + employmentTax.value);
             <div class="middle-grid">
                 <div class="folio-field">
                     <div class="folio-field-label-row">
-                        <Tooltip text="**Operational** Companies you own">
-                            <span class="folio-field-label"> Operational Companies </span>
-                        </Tooltip>
-                    </div>
-                    <NumberInput :min="0" :max="8" v-model.number="mBusinesses" />
-                </div>
-
-                <div class="folio-field">
-                    <div class="folio-field-label-row">
                         <Tooltip text="The number of Companies, other than your own, where you have Workers">
                             <span class="folio-field-label"> Employer Companies </span>
                         </Tooltip>
                     </div>
                     <NumberInput :min="0" :max="21" v-model.number="mEmployments" />
+                </div>
+
+                <div class="folio-field">
+                    <div class="folio-field-label-row">
+                        <Tooltip text="**Operational** Companies you own">
+                            <span class="folio-field-label"> Operational Companies </span>
+                        </Tooltip>
+                    </div>
+                    <NumberInput :min="0" :max="8" v-model.number="mBusinesses" />
                 </div>
             </div>
         </div>

@@ -25,22 +25,24 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 </script>
 
 <template>
-    <div v-if="show" class="modal-mask" role="dialog" aria-modal="true">
-        <div class="modal-wrapper">
-            <div class="modal-container" ref="target" @click.stop>
-                <div class="modal-header">
-                    <span class="modal-title"><slot name="header" /></span>
-                    <button type="button" class="modal-close" aria-label="Close" @click="$emit('modal-close')">&times;</button>
-                </div>
-                <div class="modal-body">
-                    <slot name="content" />
-                </div>
-                <div v-if="hasSlot('footer')" class="modal-footer">
-                    <slot name="footer" />
+    <Teleport to="body">
+        <div v-if="show" class="modal-mask" role="dialog" aria-modal="true">
+            <div class="modal-wrapper">
+                <div class="modal-container" ref="target" @click.stop>
+                    <div class="modal-header">
+                        <span class="modal-title"><slot name="header" /></span>
+                        <button type="button" class="modal-close" aria-label="Close" @click="$emit('modal-close')">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <slot name="content" />
+                    </div>
+                    <div v-if="hasSlot('footer')" class="modal-footer">
+                        <slot name="footer" />
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    </Teleport>
 </template>
 
 <style lang="scss" scoped>

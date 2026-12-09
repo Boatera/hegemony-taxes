@@ -80,6 +80,15 @@ const treasuryAfterImfLoanPayment = computed(() =>
 const finalTreasury = computed(
     () => treasuryAfterImfLoanPayment.value + totalTaxesCollected.value,
 );
+
+function settleStateTreasury() {
+    const newTreasury = finalTreasury.value;
+    sTreasury.value = newTreasury;
+    sLoans.value = 0;
+}
+
+defineExpose({ settleStateTreasury });
+
 </script>
 
 <template>
@@ -152,17 +161,6 @@ const finalTreasury = computed(
                     <NumberInput :min="0" :max="500" :step="50" v-model.number="sLoans" />
                 </div>
 
-                <div v-if="isImfState" class="state-imf-alert full-width" role="alert">
-                    <div class="parameter-icon icon-imf imf-alert-icon" aria-hidden="true" />
-                    <div class="imf-alert-text">
-                        IMF Intervention Triggered!
-                        <template v-if="imfState.imfAlertTriggered && !imfActive">
-                            Don't forget to click the IMF button.
-                        </template>
-                        <!-- (Fiscal Policy: {{ fiscalLetter }}, Total Loans: {{ imfState.totalLoans }}) -->
-                    </div>
-                </div>
-
                 <div v-if="isImfState" class="folio-field imf-companies-sold">
                     <div class="folio-field-label-row">
                         <Tooltip text="Money gained from selling Public Companies during IMF Intervention.">
@@ -186,7 +184,18 @@ const finalTreasury = computed(
         </div>
 
         <div class="state-receipts">
-            <TaxFormula iconClass="icon-imf" class="no-select state-imf-receipt">
+            <TaxFormula :show-toggle="false" :show-details="false" class="no-select state-imf-receipt">
+                <template #label>Loans Left</template>
+
+                <template #result>
+                    <span class="state-loans-result" :class="{ 'indicator-warn': imfState.imfAlertTriggered }">
+
+                        <span class="state-loans-money">{{ imfState.totalLoans * 50 }} <vardis /></span>
+                    </span>
+                </template>
+            </TaxFormula>
+
+            <TaxFormula class="no-select">
                 <template #details>
                     <div class="formula-row">
                         <span class="formula-row-label">Treasury During IMF Check</span>
@@ -201,7 +210,6 @@ const finalTreasury = computed(
                             <span class="formula-row-equals">= {{ imfState.netTreasury }} <vardis /></span>
                         </span>
                     </div>
-
                     <div v-if="imfState.deficit > 0" class="formula-row">
                         <span class="formula-row-label">New Loans Needed</span>
                         <span class="formula-row-math">
@@ -210,7 +218,6 @@ const finalTreasury = computed(
                             >
                         </span>
                     </div>
-
                     <div v-if="imfState.loansRepaid > 0" class="formula-row">
                         <span class="formula-row-label">Loans Repaid</span>
                         <span class="formula-row-math">
@@ -218,7 +225,6 @@ const finalTreasury = computed(
                             <span class="formula-row-equals">(&minus;{{ imfState.repaymentCost }} <vardis />)</span>
                         </span>
                     </div>
-
                     <div v-else-if="imfState.imfAlertTriggered && imfState.loansNeededToRepay > 0" class="formula-row">
                         <span class="formula-row-label">Repayment Needed</span>
                         <span class="formula-row-math">
@@ -226,20 +232,6 @@ const finalTreasury = computed(
                             <span class="formula-row-equals">= {{ imfState.repaymentCostNeeded }} <vardis /></span>
                         </span>
                     </div>
-                </template>
-
-                <template #label>Loans Left</template>
-
-                <template #result>
-                    <span class="state-loans-result" :class="{ 'indicator-warn': imfState.imfAlertTriggered }">
-                        <!-- {{ imfState.totalLoans }} Loans -->
-                        <span class="state-loans-money">{{ imfState.totalLoans * 50 }} <vardis /></span>
-                    </span>
-                </template>
-            </TaxFormula>
-
-            <TaxFormula class="no-select">
-                <template #details>
                     <div v-if="isImfState" class="formula-row">
                         <span class="formula-row-label">Treasury After Loan Payment</span>
                         <span class="formula-row-math">
@@ -300,30 +292,6 @@ const finalTreasury = computed(
 
     @include bp.below('sm') {
         grid-template-columns: 1fr;
-    }
-}
-
-.state-imf-alert {
-    padding: 0.55rem 0.75rem;
-    background-color: var(--c-warn-bg);
-    border: 1px solid #fca5a5;
-    border-left: 4px solid var(--c-warn);
-    border-radius: var(--radius-control);
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    color: #991b1b;
-
-    .imf-alert-icon {
-        width: 1.75rem;
-        height: 1.75rem;
-        flex-shrink: 0;
-    }
-
-    .imf-alert-text {
-        font-weight: 700;
-        font-size: 0.88rem;
-        line-height: 1.3;
     }
 }
 

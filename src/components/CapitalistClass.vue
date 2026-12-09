@@ -95,19 +95,7 @@ const capitalistSummary = computed(() =>
                     </div>
                 </div>
 
-                <div class="folio-field">
-                    <div class="folio-field-label-row">
-                        <Tooltip text="Revenue before taxes">
-                            <span class="folio-field-label">Gross Revenue</span>
-                        </Tooltip>
-                    </div>
-                    <div class="gross-income-box tabular-num">
-                        {{ capitalistSummary.grossIncome }}
-                        <vardis />
-                    </div>
-                </div>
-
-                <div class="folio-field">
+                <div class="folio-field full-width">
                     <div class="folio-field-label-row">
                         <Tooltip text="**Operational** Companies you own">
                             <span class="folio-field-label"> Operational Companies </span>
@@ -118,45 +106,56 @@ const capitalistSummary = computed(() =>
             </div>
         </div>
 
-        <TaxFormula class="no-select">
-            <template #details>
-                <div class="formula-row">
-                    <span class="formula-row-label">Employment Tax</span>
-                    <span class="formula-row-math">
-                        <span>{{ taxMultiplier }} <vardis /></span>
-                        <span>&times;</span>
-                        <span>{{ cBusinesses }}</span>
-                        <span class="formula-row-equals">= {{ capitalistSummary.employmentTax }} <vardis /></span>
-                    </span>
-                </div>
+        <div class="capitalist-receipts">
+            <TaxFormula :show-toggle="false" :show-details="false" class="no-select gross-revenue-receipt">
+                <template #label>Gross Revenue</template>
 
-                <div class="formula-row">
-                    <span class="formula-row-label">Taxable Income</span>
-                    <span class="formula-row-math">
-                        <span>{{ capitalistSummary.grossIncome }} <vardis /></span>
-                        <span>&minus;</span>
-                        <span>{{ capitalistSummary.employmentTax }} <vardis /></span>
-                        <span class="formula-row-equals">= {{ capitalistSummary.taxableIncome }} <vardis /></span>
-                    </span>
-                </div>
+                <template #result>
+                    {{ capitalistSummary.grossIncome }}
+                    <vardis />
+                </template>
+            </TaxFormula>
 
-                <div class="formula-row">
-                    <span class="formula-row-label">Corporate Tax</span>
-                    <span class="formula-row-math">
-                        <span>{{ capitalistSummary.taxableIncome }} <vardis /></span>
-                        <span>({{ capitalistSummary.corporateTaxBracket }}, Tax {{ taxLetter }})</span>
-                        <span class="formula-row-equals">= {{ capitalistSummary.corporateTax }} <vardis /></span>
-                    </span>
-                </div>
-            </template>
+            <TaxFormula class="no-select">
+                <template #details>
+                    <div class="formula-row">
+                        <span class="formula-row-label">Employment Tax</span>
+                        <span class="formula-row-math">
+                            <span>{{ taxMultiplier }} <vardis /></span>
+                            <span>&times;</span>
+                            <span>{{ cBusinesses }}</span>
+                            <span class="formula-row-equals">= {{ capitalistSummary.employmentTax }} <vardis /></span>
+                        </span>
+                    </div>
 
-            <template #label>Tax Due</template>
+                    <div class="formula-row">
+                        <span class="formula-row-label">Taxable Income</span>
+                        <span class="formula-row-math">
+                            <span>{{ capitalistSummary.grossIncome }} <vardis /></span>
+                            <span>&minus;</span>
+                            <span>{{ capitalistSummary.employmentTax }} <vardis /></span>
+                            <span class="formula-row-equals">= {{ capitalistSummary.taxableIncome }} <vardis /></span>
+                        </span>
+                    </div>
 
-            <template #result>
-                {{ capitalistSummary.totalTax }}
-                <vardis />
-            </template>
-        </TaxFormula>
+                    <div class="formula-row">
+                        <span class="formula-row-label">Corporate Tax</span>
+                        <span class="formula-row-math">
+                            <span>{{ capitalistSummary.taxableIncome }} <vardis /></span>
+                            <span>({{ capitalistSummary.corporateTaxBracket }}, Tax {{ taxLetter }})</span>
+                            <span class="formula-row-equals">= {{ capitalistSummary.corporateTax }} <vardis /></span>
+                        </span>
+                    </div>
+                </template>
+
+                <template #label>Tax Due</template>
+
+                <template #result>
+                    {{ capitalistSummary.totalTax }}
+                    <vardis />
+                </template>
+            </TaxFormula>
+        </div>
     </article>
 </template>
 
@@ -182,17 +181,18 @@ const capitalistSummary = computed(() =>
     }
 }
 
-.gross-income-box {
-    height: 2.6rem;
-    border-radius: var(--radius-control);
-    border: 1px dashed var(--c-rule-strong);
-    background-color: var(--c-vellum-alt);
-    color: var(--c-ink);
-    font-size: 1.15rem;
-    font-weight: 700;
+.capitalist-receipts {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.25rem;
+    flex-direction: column;
+    margin-top: auto;
+
+    :deep(.tax-receipt) {
+        margin-top: 0;
+    }
+
+    :deep(.gross-revenue-receipt) {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
 }
 </style>

@@ -19,7 +19,7 @@ npm run type-check   # vue-tsc --build --force only
 
 There are currently **no test files** despite vitest being configured (`vitest.config.ts`, jsdom env). Add specs as `*.spec.ts` next to the code under test. Run a single file with `npx vitest run src/stores/policies.spec.ts` or filter by name with `-t`.
 
-Deployment is automatic: pushing to `main` triggers `.github/workflows/publish.yml` (VuePagesAction) which builds and publishes to Pages. Do not commit `dist/`.
+Deployment is automatic: pushing to `main` triggers `.github/workflows/deploy.yml`, which builds and publishes to GitHub Pages and updates the `gh-pages` branch. Do not commit `dist/`.
 
 ## Architecture
 

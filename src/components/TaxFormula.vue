@@ -1,30 +1,48 @@
 <script lang="ts" setup>
+import { computed, ref, watch } from 'vue';
 import { getSettingsStore } from '@/stores/settings';
 
-defineProps({
+const props = defineProps({
     iconClass: {
         type: String,
         default: '',
     },
+    showToggle: {
+        type: Boolean,
+        default: true,
+    },
+    showDetails: {
+        type: Boolean,
+        default: true,
+    },
 });
 
 const { showFormula } = getSettingsStore();
+const localShowFormula = ref<boolean | null>(null);
+
+watch(showFormula, () => {
+    localShowFormula.value = null;
+});
+
+const formulaVisible = computed(() => props.showDetails && (localShowFormula.value ?? showFormula.value));
+
 function toggleFormula() {
-    showFormula.value = !showFormula.value;
+    localShowFormula.value = !formulaVisible.value;
 }
 </script>
 
 <template>
-    <div class="tax-receipt" :class="{ detailed: showFormula }">
-        <div v-if="showFormula" class="tax-receipt-details">
+    <div class="tax-receipt" :class="{ detailed: formulaVisible }">
+        <div v-if="formulaVisible" class="tax-receipt-details">
             <slot name="details" />
         </div>
 
         <div class="tax-receipt-summary">
             <button
+                v-if="showToggle"
                 type="button"
                 class="tax-receipt-toggle"
-                :aria-expanded="showFormula"
+                :aria-expanded="formulaVisible"
                 title="Formulas"
                 aria-label="Formulas"
                 @click="toggleFormula"
@@ -91,7 +109,7 @@ function toggleFormula() {
 .tax-receipt-toggle-icon {
     width: 1.1rem;
     height: 1.1rem;
-    background-image: url('@/assets/icon-tax-calculator.svg');
+    background-image: url('@/assets/icon-formula.svg');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;

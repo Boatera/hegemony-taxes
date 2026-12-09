@@ -9,6 +9,7 @@ import PolicySlider from '@/components/PolicySlider.vue';
 const { store, showFormula, imfPolicies, isDefaultImfPolicies } = getSettingsStore();
 
 const isImfModalOpened = ref(false);
+const isResetModalOpened = ref(false);
 
 const openImfModal = () => {
     isImfModalOpened.value = true;
@@ -23,10 +24,15 @@ const toggleFormula = () => {
     showFormula.value = !showFormula.value;
 };
 
+const openResetModal = () => {
+    isResetModalOpened.value = true;
+};
+
 function resetStores() {
     store.$reset();
     usePolicyStore().$reset();
     useClassStore().$reset();
+    isResetModalOpened.value = false;
 }
 
 const reworkUrl = 'https://yvo-niedrich.github.io/hegemony-taxes/';
@@ -59,7 +65,7 @@ const reworkUrl = 'https://yvo-niedrich.github.io/hegemony-taxes/';
                 <span class="utility-btn-label">Formulas</span>
             </button>
 
-            <button type="button" class="utility-btn" title="Reset" @click="resetStores">
+            <button type="button" class="utility-btn" title="Reset" @click="openResetModal">
                 <span class="utility-icon icon-reset" aria-hidden="true" />
                 <span class="utility-btn-label">Reset</span>
             </button>
@@ -90,8 +96,19 @@ const reworkUrl = 'https://yvo-niedrich.github.io/hegemony-taxes/';
             </template>
             <template #footer>
                 <div class="imf-modal-footer">
-                    <button type="button" class="utility-btn" @click="resetImfPolicies">Reset</button>
+                    <button type="button" class="utility-btn" @click="resetImfPolicies">Default</button>
                     <button type="button" class="utility-btn active" @click="closeImfModal">Save</button>
+                </div>
+            </template>
+        </ModalComponent>
+
+        <ModalComponent :show="isResetModalOpened" @modal-close="isResetModalOpened = false">
+            <template #header>Confirm Reset</template>
+            <template #content>Are you sure you want to reset the apps?</template>
+            <template #footer>
+                <div class="imf-modal-footer">
+                    <button type="button" class="utility-btn" @click="isResetModalOpened = false">Cancel</button>
+                    <button type="button" class="utility-btn danger" @click="resetStores">Reset</button>
                 </div>
             </template>
         </ModalComponent>
@@ -167,6 +184,12 @@ const reworkUrl = 'https://yvo-niedrich.github.io/hegemony-taxes/';
         border-color: var(--c-brass);
         background-color: var(--c-brass-soft);
         color: var(--c-console-ink);
+    }
+
+    &.danger {
+        border-color: var(--c-warn);
+        background-color: var(--c-warn);
+        color: var(--c-white);
     }
 
     @include bp.below('sm') {
