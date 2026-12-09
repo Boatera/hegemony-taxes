@@ -262,7 +262,7 @@ const finalTreasury = computed(
                     </div>
                 </template>
 
-                <template #label>Treasury for New Round</template>
+                <template #label>State Treasury</template>
 
                 <template #result>
                     {{ finalTreasury }}
