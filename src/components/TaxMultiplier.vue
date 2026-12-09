@@ -12,9 +12,6 @@ const { imfPolicies } = getSettingsStore();
 const { sTreasury, sWages, sLoans, sFoodSold, sImportTax } = getClassStore();
 const showImfConfirmation = ref(false);
 const imfConfirmationAction = ref<'activate' | 'deactivate' | null>(null);
-const emit = defineEmits<{
-    'settle-state-treasury': [];
-}>();
 
 const imfAlertTriggered = computed(() =>
     calculateStateImf({
@@ -51,7 +48,6 @@ function confirmImfActivation() {
 function confirmImfDeactivation() {
     showImfConfirmation.value = false;
     imfConfirmationAction.value = null;
-    emit('settle-state-treasury');
     store.$imf(true, imfPolicies.value);
 }
 
@@ -86,8 +82,8 @@ const policyRecap = computed(() => [
 
         <div v-if="imfAlertTriggered || imfActive" class="imf-trigger-alert" role="alert">
             <span class="imf-trigger-icon" aria-hidden="true">!</span>
-            <span v-if="imfActive">IMF Intervention Triggered!</span>
-            <span v-if="!imfActive">Don't forget to click the IMF button.</span>
+            <span v-if="imfActive">IMF intervention triggered!</span>
+            <span v-if="!imfActive">Click IMF button to resolve intervention.</span>
         </div>
 
         <div class="mandate-metrics">
@@ -247,6 +243,10 @@ const policyRecap = computed(() => [
     &.warning {
         border-color: var(--c-warn);
         color: var(--c-warn-bg);
+    }
+
+    &:disabled {
+        cursor: default;
     }
 }
 

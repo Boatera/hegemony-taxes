@@ -88,14 +88,6 @@ const finalTreasury = computed(
     () => treasuryAfterImfLoanPayment.value + totalTaxesCollected.value,
 );
 
-function settleStateTreasury() {
-    const newTreasury = finalTreasury.value;
-    sTreasury.value = newTreasury;
-    sLoans.value = 0;
-}
-
-defineExpose({ settleStateTreasury });
-
 </script>
 
 <template>
@@ -166,7 +158,7 @@ defineExpose({ settleStateTreasury });
                         </Tooltip>
                         <span class="state-loans-value tabular-num">{{ sLoans }} <vardis /></span>
                     </div>
-                    <NumberSlider :min="0" :max="9" :format="(value: number) => value * 50" v-model:value="sLoanSliderValue" />
+                    <NumberSlider :min="0" :max="7" :format="(value: number) => value * 50" v-model:value="sLoanSliderValue" />
                 </div>
 
                 <div v-if="isImfState" class="folio-field imf-companies-sold">
