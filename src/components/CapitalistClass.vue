@@ -51,7 +51,7 @@ const capitalistSummary = computed(() =>
             <div class="capitalist-grid">
                 <div class="folio-field">
                     <div class="folio-field-label-row">
-                        <Tooltip text="Money in the Revenue area at the end of the round.">
+                        <Tooltip text="Money in the revenue area at the end of the action phase.">
                             <span class="folio-field-label">Revenue</span>
                         </Tooltip>
                     </div>
@@ -60,7 +60,7 @@ const capitalistSummary = computed(() =>
 
                 <div class="folio-field">
                     <div class="folio-field-label-row">
-                        <Tooltip text="Wages paid to workers during production phase.">
+                        <Tooltip text="Wages you paid to workers during production phase.">
                             <span class="folio-field-label">Wages</span>
                         </Tooltip>
                     </div>
@@ -69,7 +69,7 @@ const capitalistSummary = computed(() =>
 
                 <div class="cover-needs-box full-width">
                     <div class="cover-needs-header">
-                        <Tooltip text="Money from food sold during Cover Needs.">
+                        <Tooltip text="Money you get from food sold during cover needs phase.">
                             <span class="folio-field-label">Cover Needs</span>
                         </Tooltip>
                         <span class="cover-needs-subtotal tabular-num">
@@ -83,7 +83,7 @@ const capitalistSummary = computed(() =>
                             <div class="folio-field-label-row">
                                 <span class="cover-needs-sublabel">Food Sold</span>
                             </div>
-                            <NumberInput :min="0" :max="999" v-model.number="cFoodSold" />
+                            <NumberInput :min="0" :max="20" v-model.number="cFoodSold" />
                         </div>
 
                         <div class="folio-field">
@@ -97,8 +97,8 @@ const capitalistSummary = computed(() =>
 
                 <div class="folio-field">
                     <div class="folio-field-label-row">
-                        <Tooltip text="Gross income before taxes">
-                            <span class="folio-field-label">Gross Income</span>
+                        <Tooltip text="Revenue before taxes">
+                            <span class="folio-field-label">Gross Revenue</span>
                         </Tooltip>
                     </div>
                     <div class="gross-income-box tabular-num">

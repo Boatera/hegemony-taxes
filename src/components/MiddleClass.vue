@@ -42,7 +42,7 @@ const totalTax = computed(() => mIncomeTax.value + employmentTax.value);
                             <span class="folio-field-label"> Employer Companies </span>
                         </Tooltip>
                     </div>
-                    <NumberInput :min="0" :max="24" v-model.number="mEmployments" />
+                    <NumberInput :min="0" :max="21" v-model.number="mEmployments" />
                 </div>
             </div>
         </div>

@@ -7,7 +7,7 @@ describe('calculateStateImf', () => {
             treasury: 40,
             wages: 20,
             coverNeedsIncome: 35,
-            existingLoans: 2,
+            existingLoanMoney: 100,
             fiscalPolicy: 1,
         });
 
@@ -25,7 +25,7 @@ describe('calculateStateImf', () => {
             treasury: 54,
             wages: 0,
             coverNeedsIncome: 0,
-            existingLoans: 2,
+            existingLoanMoney: 100,
             fiscalPolicy: 0,
         });
 
@@ -40,7 +40,7 @@ describe('calculateStateImf', () => {
             treasury: 100,
             wages: 10,
             coverNeedsIncome: 20,
-            existingLoans: 2,
+            existingLoanMoney: 100,
             fiscalPolicy: 2,
         });
 
@@ -54,7 +54,7 @@ describe('calculateStateImf', () => {
             treasury: 109,
             wages: 0,
             coverNeedsIncome: 0,
-            existingLoans: 2,
+            existingLoanMoney: 100,
             fiscalPolicy: 2,
         });
 
@@ -68,7 +68,7 @@ describe('calculateStateImf', () => {
             treasury: 150,
             wages: 0,
             coverNeedsIncome: 0,
-            existingLoans: 1,
+            existingLoanMoney: 50,
             fiscalPolicy: 1,
         });
 
@@ -83,7 +83,7 @@ describe('calculateStateImf', () => {
             treasury: 0,
             wages: 60,
             coverNeedsIncome: 0,
-            existingLoans: 0,
+            existingLoanMoney: 0,
             fiscalPolicy: 0,
         });
 

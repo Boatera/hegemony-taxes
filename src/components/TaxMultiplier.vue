@@ -1,9 +1,20 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { getPolicyStore } from '@/stores/policies';
 import { getSettingsStore } from '@/stores/settings';
 
-const { store, taxMultiplier, incomeTax, imfActive, imfRelevant } = getPolicyStore();
+const { store, fiscal, laborValue, tax, health, education, taxMultiplier, incomeTax, imfActive, imfRelevant } =
+    getPolicyStore();
 const { imfPolicies } = getSettingsStore();
+
+const policyLetters = ['A', 'B', 'C'];
+const policyRecap = computed(() => [
+    { number: 1, className: 'policy-fiscal', value: policyLetters[fiscal.value] ?? 'A' },
+    { number: 2, className: 'policy-labor', value: policyLetters[laborValue.value] ?? 'A' },
+    { number: 3, className: 'policy-tax', value: policyLetters[tax.value] ?? 'A' },
+    { number: 4, className: 'policy-health', value: policyLetters[health.value] ?? 'A' },
+    { number: 5, className: 'policy-education', value: policyLetters[education.value] ?? 'A' },
+]);
 </script>
 
 <template>
@@ -43,6 +54,19 @@ const { imfPolicies } = getSettingsStore();
                     <!-- <vardis color="#EEF2F5" stroke="#EEF2F5" /> -->
                 </span>
             </div>
+        </div>
+
+        <div class="mandate-policy-recap" aria-label="Current policies">
+            <span
+                v-for="policy in policyRecap"
+                :key="policy.number"
+                class="policy-recap-item"
+                :class="policy.className"
+                :aria-label="`Policy ${policy.number}: ${policy.value}`"
+            >
+                <span class="policy-recap-number">{{ policy.number }}</span>
+                <span class="policy-recap-value">{{ policy.value }}</span>
+            </span>
         </div>
     </header>
 </template>
@@ -149,6 +173,57 @@ const { imfPolicies } = getSettingsStore();
     align-items: center;
     justify-content: space-between;
     gap: 0.4rem;
+}
+
+.mandate-policy-recap {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.35rem;
+}
+
+.policy-recap-item {
+    min-width: 0;
+    --recap-accent: var(--c-policy-fiscal);
+    --recap-ink: var(--c-white);
+    background-color: var(--recap-accent);
+    border: 1px solid var(--recap-accent);
+    border-radius: var(--radius-control);
+    padding: 0.35rem 0.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    color: var(--recap-ink);
+}
+
+.policy-recap-item.policy-labor {
+    --recap-accent: var(--c-policy-labor);
+}
+
+.policy-recap-item.policy-tax {
+    --recap-accent: var(--c-policy-tax);
+}
+
+.policy-recap-item.policy-health {
+    --recap-accent: var(--c-policy-health);
+}
+
+.policy-recap-item.policy-education {
+    --recap-accent: var(--c-policy-education);
+    --recap-ink: var(--c-policy-education-ink);
+}
+
+.policy-recap-number {
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.policy-recap-value {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    line-height: 1;
+    color: var(--recap-ink);
 }
 
 .metric-label {

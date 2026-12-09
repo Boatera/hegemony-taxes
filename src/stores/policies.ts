@@ -66,6 +66,7 @@ export const usePolicyStore = defineStore('policies', () => {
         imfLabor,
         imfActive,
         imfRelevant,
+        laborValue,
         $reset,
         $imf,
     };

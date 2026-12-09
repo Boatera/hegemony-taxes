@@ -2,7 +2,7 @@ export interface StateImfInput {
     treasury: number;
     wages: number;
     coverNeedsIncome: number;
-    existingLoans: number;
+    existingLoanMoney: number;
     fiscalPolicy: number;
 }
 
@@ -34,7 +34,8 @@ export function calculateStateImf(input: StateImfInput): StateImfResult {
     const deficit = netTreasury < 0 ? Math.abs(netTreasury) : 0;
     const neededLoans = deficit > 0 ? Math.ceil(deficit / LOAN_PRINCIPAL) : 0;
     const cashAfterWages = netTreasury + neededLoans * LOAN_PRINCIPAL;
-    const loansBeforeRepayment = input.existingLoans + neededLoans;
+    const existingLoans = Math.floor(Math.max(0, input.existingLoanMoney) / LOAN_PRINCIPAL);
+    const loansBeforeRepayment = existingLoans + neededLoans;
 
     const imfThreshold = input.fiscalPolicy === 2 ? 1 : 2;
     const maxSafeLoans = imfThreshold - 1;
