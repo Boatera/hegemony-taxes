@@ -108,7 +108,7 @@ const capitalistSummary = computed(() =>
 
         <div class="capitalist-receipts">
             <TaxFormula :show-toggle="false" :show-details="false" class="no-select gross-revenue-receipt">
-                <template #label>Gross Revenue</template>
+                <template #label>Revenue Before Taxes</template>
 
                 <template #result>
                     {{ capitalistSummary.grossIncome }}
