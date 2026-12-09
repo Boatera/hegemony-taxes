@@ -38,6 +38,13 @@ const sImportTaxIndex = computed({
     },
 });
 
+const sLoanSliderValue = computed({
+    get: () => sLoans.value / 50,
+    set: (value: number) => {
+        sLoans.value = value * 50;
+    },
+});
+
 const sCoverNeedsIncome = computed(() => sFoodSold.value * sImportTax.value);
 const fiscalLetter = computed(() => ['A', 'B', 'C'][fiscal.value] ?? 'A');
 
@@ -154,11 +161,12 @@ defineExpose({ settleStateTreasury });
 
                 <div class="folio-field full-width">
                     <div class="folio-field-label-row">
-                        <Tooltip text="State Loan money at the end of the action phase.">
+                        <Tooltip text="State Loan money at the end of the action phase, in increments of 50.">
                             <span class="folio-field-label">Loans</span>
                         </Tooltip>
+                        <span class="state-loans-value tabular-num">{{ sLoans }} <vardis /></span>
                     </div>
-                    <NumberInput :min="0" :max="500" :step="50" v-model.number="sLoans" />
+                    <NumberSlider :min="0" :max="9" :format="(value: number) => value * 50" v-model:value="sLoanSliderValue" />
                 </div>
 
                 <div v-if="isImfState" class="folio-field imf-companies-sold">
@@ -324,5 +332,15 @@ defineExpose({ settleStateTreasury });
 
 .state-loans-result {
     font-size: 1.25rem;
+}
+
+.state-loans-value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.2rem;
+    color: var(--c-class-state);
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    line-height: 1;
 }
 </style>

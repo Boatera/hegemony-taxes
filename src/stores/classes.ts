@@ -17,6 +17,10 @@ export const useClassStore = defineStore('classes', () => {
     if (sLoans.value > 0 && sLoans.value <= 10) {
         sLoans.value *= 50;
     }
+    const normalizedLoans = Math.max(0, Math.min(450, Math.round(sLoans.value / 50) * 50));
+    if (sLoans.value !== normalizedLoans) {
+        sLoans.value = normalizedLoans;
+    }
     const sFoodSold = useStorage('classes.sFoodSold', 0);
     const sImportTax = useStorage('classes.sImportTax', 5);
     const sCompaniesSold = useStorage('classes.sCompaniesSold', 0);
