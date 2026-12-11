@@ -76,7 +76,7 @@ const totalTaxesCollected = computed(() => {
 const isImfState = computed(() => imfState.value.imfAlertTriggered || imfActive.value);
 const companiesSoldIncome = computed(() => (isImfState.value ? sCompaniesSold.value : 0));
 const crisisResponseIncome = computed(() => (isImfState.value ? sCrisisResponse.value : 0));
-const imfLoanDeduction = computed(() => (isImfState.value ? imfState.value.totalLoans * 50 : 0));
+const imfLoanDeduction = computed(() => (isImfState.value ? imfState.value.totalLoans * 55 : 0));
 const treasuryBeforeImfLoanPayment = computed(
     () => imfState.value.treasuryAfterWages + companiesSoldIncome.value + crisisResponseIncome.value,
 );
