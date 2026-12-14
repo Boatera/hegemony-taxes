@@ -198,13 +198,9 @@ const finalTreasury = computed(
             <TaxFormula class="no-select">
                 <template #details>
                     <div class="formula-row">
-                        <span class="formula-row-label">Treasury During IMF Check</span>
+                        <span class="formula-row-label">Treasury After Wages</span>
                         <span class="formula-row-math">
                             <span>{{ sTreasury }} <vardis /></span>
-                            <template v-if="sCoverNeedsIncome > 0">
-                                <span>&plus;</span>
-                                <span>{{ sCoverNeedsIncome }} <vardis /></span>
-                            </template>
                             <span>&minus;</span>
                             <span>{{ sWages }} <vardis /></span>
                             <span class="formula-row-equals">= {{ imfState.netTreasury }} <vardis /></span>
@@ -216,6 +212,21 @@ const finalTreasury = computed(
                             <span class="formula-row-equals"
                                 >+{{ imfState.neededLoans }} Loans ({{ imfState.neededLoans * 50 }} <vardis />)</span
                             >
+                        </span>
+                    </div>
+                    <div v-if="imfState.deficit > 0 || sCoverNeedsIncome > 0" class="formula-row">
+                        <span class="formula-row-label">Treasury During IMF Check</span>
+                        <span class="formula-row-math">
+                            <span>{{ imfState.netTreasury }} <vardis /></span>
+                            <template v-if="imfState.neededLoans > 0">
+                                <span>&plus;</span>
+                                <span>{{ imfState.neededLoans * 50 }} <vardis /></span>
+                            </template>
+                            <template v-if="sCoverNeedsIncome > 0">
+                                <span>&plus;</span>
+                                <span>{{ sCoverNeedsIncome }} <vardis /></span>
+                            </template>
+                            <span class="formula-row-equals">= {{ imfState.cashAfterWages }} <vardis /></span>
                         </span>
                     </div>
                     <div v-if="imfState.loansRepaid > 0" class="formula-row">

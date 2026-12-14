@@ -26,14 +26,15 @@ const LOAN_PRINCIPAL = 50;
 const LOAN_REPAYMENT_COST = 55;
 
 /**
- * Evaluate State cash flow, emergency borrowing, loan repayment (55 per loan)
- * to stay under the fiscal policy's IMF loan threshold, and whether IMF triggers.
+ * Evaluate State cash flow, emergency borrowing (wages paid before Cover Needs income),
+ * loan repayment (55 per loan) to stay under the fiscal policy's IMF loan threshold,
+ * and whether IMF triggers.
  */
 export function calculateStateImf(input: StateImfInput): StateImfResult {
-    const netTreasury = input.treasury + input.coverNeedsIncome - input.wages;
+    const netTreasury = input.treasury - input.wages;
     const deficit = netTreasury < 0 ? Math.abs(netTreasury) : 0;
     const neededLoans = deficit > 0 ? Math.ceil(deficit / LOAN_PRINCIPAL) : 0;
-    const cashAfterWages = netTreasury + neededLoans * LOAN_PRINCIPAL;
+    const cashAfterWages = netTreasury + neededLoans * LOAN_PRINCIPAL + input.coverNeedsIncome;
     const existingLoans = Math.floor(Math.max(0, input.existingLoanMoney) / LOAN_PRINCIPAL);
     const loansBeforeRepayment = existingLoans + neededLoans;
 
